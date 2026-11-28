@@ -119,6 +119,6 @@ set_option -bit_compress 1
 set_option -ireg_in_iob 1
 set_option -oreg_in_iob 1
 set_option -ioreg_in_iob 1
-set_option -enable_dsrm 1
+#set_option -enable_dsrm 1
 
 run all

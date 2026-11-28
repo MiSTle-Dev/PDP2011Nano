@@ -85,15 +85,6 @@ end vga;
 
 architecture implementation of vga is
 
-component vgafont is
-   port(
-      ix : in std_logic_vector(15 downto 0);
-      pix : out std_logic;
-      vgaclk : in std_logic
-   );
-end component;
-
-
 signal base_addr_match : std_logic;
 
 subtype vgachar_subtype is std_logic_vector(7 downto 0);
@@ -166,7 +157,7 @@ signal row : integer range 0 to 23 := 0;
 
 
 begin
-   font: vgafont port map(
+   font: entity work.vgafont port map(
       ix => ix,
       pix => pix,
       vgaclk => vgaclk

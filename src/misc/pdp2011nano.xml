@@ -80,6 +80,10 @@
 	<listentry label="Virtual VT1" value="0"/>
 	<listentry label="Serial 19200 baud" value="1"/>
       </list>
+      <list label="Boot rom:" id="$" default="0">
+	<listentry label="PDP2011" value="0"/>
+	<listentry label="ODT" value="1"/>
+      </list>
     <button label="Reset" action="reset_hide"/>
     </menu>
     <menu label="Storage">

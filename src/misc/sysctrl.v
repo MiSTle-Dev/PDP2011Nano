@@ -47,7 +47,8 @@ module sysctrl (
   output reg        system_cursor_blink,
   output reg [1:0]  system_color,
   output reg [2:0]  system_rh_type,
-  output reg        system_console
+  output reg        system_console,
+  output reg        system_bootrom
 );
 
 reg [3:0] state;
@@ -104,7 +105,7 @@ always @(posedge clk) begin
       
       // OSD value defaults. These should be sane defaults, but the MCU
       // will very likely override these early
-      system_reset <= 2'b00;
+      system_reset <= 2'b11;
       system_cpu <= 3'b100;
       system_scanlines <= 2'b00;
       system_volume <= 2'b10;
@@ -115,6 +116,7 @@ always @(posedge clk) begin
       system_color <= 2'b00;
       system_rh_type <= 3'b110;  // default to RP06
       system_console <= 1'b0;    // default to Virtual VT
+      system_bootrom <= 1'b0;    // default to PDP2011
    end else begin // if (reset)
       //  bring button state into local clock domain
       buttonsD <= buttons;
@@ -195,6 +197,7 @@ always @(posedge clk) begin
                     if(id == "(") system_color <= data_in[1:0];
                     if(id == ")") system_rh_type <= data_in[2:0];
                     if(id == "O") system_console <= data_in[0];
+                    if(id == "$") system_bootrom <= data_in[0];
                 end
             end
 

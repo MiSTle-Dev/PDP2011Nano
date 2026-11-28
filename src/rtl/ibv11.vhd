@@ -57,103 +57,6 @@ end ibv11;
 
 architecture implementation of ibv11 is
 
--- IEEE488 controller
-component ibv11_c
-   port(
-      atn_rcv : in std_logic;
-      ifc_rcv : in std_logic;
-      ren_rcv : in std_logic;
-      dav_rcv : in std_logic;
-      tcs : in std_logic;
-
-      atn : out std_logic;
-      assrt_nrfd : out std_logic;
-
-      reset : in std_logic;
-      clk : in std_logic
-   );
-end component;
-
--- IEEE488 Acceptor Handshake
-component ibv11_ah
-   port(
-      dav_rcv : in std_logic;
-      lon : in std_logic;
-      write_to_ibd : in std_logic;
-      read_from_ibd : in std_logic;
-      acc : in std_logic;
-      assrt_nrfd : in std_logic;
-      ton : in std_logic;
-      atn : in std_logic;
-
-      lnr : buffer std_logic;
-      ndac : buffer std_logic;
-      nrfd : out std_logic;
-
-      reset : in std_logic;
-      clk : in std_logic
-   );
-end component;
-
--- IEEE488 Source Handshake
-component ibv11_sh is
-   port(
-      dav_rcv : in std_logic;
-      write_to_ibd : in std_logic;
-      atn_rcv : in std_logic;
-      ton : in std_logic;
-      atn : in std_logic;
-      ndac_rcv : in std_logic;
-      nrfd_rcv : in std_logic;
-
-      tkr : out std_logic;
-      cmd : out std_logic;
-      enb_xfer : out std_logic;
-      er2 : out std_logic;
-      dav : out std_logic;
-
-      reset : in std_logic;
-      clk50mhz : in std_logic
-   );
-end component;
-
-component ibv11_io is
-   port (
-      eoi : inout std_logic;
-      atn : inout std_logic;
-      ifc : inout std_logic;
-      ren : inout std_logic;
-      srq : inout std_logic;
-      nrfd : inout std_logic;
-      dav : inout std_logic;
-      ndac : inout std_logic;
-      dio : inout std_logic_vector(8 downto 1);
-
-      eoi_in : in std_logic;
-      atn_in : in std_logic;
-      ifc_in : in std_logic;
-      ren_in : in std_logic;
-      srq_in : in std_logic;
-      nrfd_in : in std_logic;
-      dav_in : in std_logic;
-      ndac_in : in std_logic;
-      dio_in : in std_logic_vector(8 downto 1);
-
-      eoi_out : out std_logic;
-      atn_out : out std_logic;
-      ifc_out : out std_logic;
-      ren_out : out std_logic;
-      srq_out : out std_logic;
-      nrfd_out : out std_logic;
-      dav_out : out std_logic;
-      ndac_out : out std_logic;
-      dio_out : out std_logic_vector(8 downto 1);
-
-      oe : in std_logic;
-      clk : in std_logic
-   );
-end component;
-
 -- bus interface
 signal base_addr_match : std_logic;
 
@@ -242,7 +145,7 @@ signal er2 : std_logic := '0';
 
 begin
 
-   ibv11_io0 : ibv11_io port map(
+   ibv11_io0 : entity work.ibv11_io port map(
       eoi => eoi,
       atn => atn,
       ifc => ifc,
@@ -277,7 +180,7 @@ begin
       clk => clk
    );
 
-   ibv11_controller : ibv11_c port map(
+   ibv11_controller : entity work.ibv11_c port map(
       atn_rcv => atn_rcv,
       ifc_rcv => ifc_rcv,
       ren_rcv => ren_rcv,
@@ -291,7 +194,7 @@ begin
       clk => clk
    );
 
-   ibv11_source_handshake : ibv11_sh port map(
+   ibv11_source_handshake : entity work.ibv11_sh port map(
       dav_rcv => dav_rcv,
       write_to_ibd => write_to_ibd,
       atn_rcv => atn_rcv,
@@ -310,7 +213,7 @@ begin
       clk50mhz => clk50mhz
    );
 
-   ibv11_acceptor_handshake : ibv11_ah port map(
+   ibv11_acceptor_handshake : entity work.ibv11_ah port map(
       dav_rcv => dav_rcv,
       lon => ibs_lon,
       write_to_ibd => write_to_ibd,

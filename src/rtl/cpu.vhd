@@ -114,31 +114,6 @@ end cpu;
 
 architecture implementation of cpu is
 
-component cpuregs is
-   port(
-      raddr : in std_logic_vector(5 downto 0);
-      waddr : in std_logic_vector(5 downto 0);
-      d : in std_logic_vector(15 downto 0);
-      o : out std_logic_vector(15 downto 0);
-      we : in std_logic;
-      r0s : in std_logic;
-      r0 : out std_logic_vector(15 downto 0);
-      clk : in std_logic
-   );
-end component;
-
-component fpuregs is
-   port(
-      raddr : in std_logic_vector(2 downto 0);
-      waddr : in std_logic_vector(2 downto 0);
-      d : in std_logic_vector(63 downto 0);
-      o : out std_logic_vector(63 downto 0);
-      fpmode : in std_logic;
-      we : in std_logic;
-      clk : in std_logic
-   );
-end component;
-
 type state_type is (
    state_init, state_ifetch, state_idecode,
    state_src0,
@@ -478,7 +453,7 @@ signal have_issue3 : integer range 0 to 1;
 
 
 begin
-   cpuregs0: cpuregs port map(
+   cpuregs0: entity work.cpuregs port map(
       raddr => rbus_raddr,
       waddr => rbus_waddr,
       d => rbus_d,
@@ -489,7 +464,7 @@ begin
       clk => clk
    );
 
-   fpuregs0: fpuregs port map(
+   fpuregs0: entity work.fpuregs port map(
       raddr => fbus_raddr,
       waddr => fbus_waddr,
       d => fbus_d,

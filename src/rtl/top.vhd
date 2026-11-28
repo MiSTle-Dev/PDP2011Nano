@@ -19,6 +19,9 @@ use IEEE.STD_LOGIC_ARITH.ALL;
 use IEEE.STD_LOGIC_UNSIGNED.ALL;
 use work.sd_bus_pkg.all;
 
+use work.pdp2011.boot_pdp2011;
+use work.pdp2011.boot_odt;
+
 entity top is
    generic(
       ttype : boolean := false; -- false for VT100/105, true for VT52 terminal
@@ -32,11 +35,14 @@ entity top is
 
 		--reset
 		reset          : in std_logic;
+      -- CPU-only power-up reset: holds the CPU in reset without stopping the SDRAM controller/cpuclk
+      powerup_reset  : in std_logic := '0';
       vtreset        : in std_logic;
 
 		-- PDP settings
       modelcode      : in integer range 0 to 255;
 		serial_console : in std_logic;
+      system_bootrom : in std_logic;
       have_rk        : in integer range 0 to 1;
       have_rl        : in integer range 0 to 1;
       have_rh        : in integer range 0 to 1;
@@ -117,6 +123,7 @@ entity top is
 
    architecture implementation of top is
 
+signal bootrom_sel : integer range 0 to 3;
 signal cpuclk : std_logic;
 signal cpureset : std_logic := '1';
 
@@ -191,9 +198,12 @@ signal mmu_ready : std_logic;
 
 begin
 
+   bootrom_sel <= boot_odt when system_bootrom = '1' else boot_pdp2011;
+
    pdp11: entity work.unibus
    port map(
       modelcode => modelcode,  -- 24,45,70,94...
+      bootrom => bootrom_sel,
       lookup_clk => clk_50,
       sdcard_clk => clk_25,
       mmu_ready => mmu_ready,
@@ -327,7 +337,7 @@ begin
       dram_clk => dram_clk,
 
       reset => reset,
-      ext_reset => cons_reset,
+      ext_reset => cons_reset or powerup_reset,
       cpureset => cpureset,
       cpuclk => cpuclk,
       c0 => clk_100,

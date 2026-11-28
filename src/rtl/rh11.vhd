@@ -91,123 +91,123 @@ signal interrupt_state : interrupt_state_type := i_idle;
 -- rmcs1 17 776 700                                             -- control/status 1
 signal rmcs1_sc : std_logic;                                         -- special condition
 signal rmcs1_tre : std_logic;                                        -- transfer error
-signal rmcs1_mcpe : std_logic;                                       -- mass control parity error
-signal rmcs1_dva : std_logic;                                        -- device available
-signal rmcs1_psel : std_logic;                                       -- port select
+signal rmcs1_mcpe : std_logic := '0';                                       -- mass control parity error
+signal rmcs1_dva : std_logic := '1';                                        -- device available
+signal rmcs1_psel : std_logic := '0';                                       -- port select
 signal rmcs1_bae : std_logic_vector(1 downto 0);                     -- bus address extension
-signal rmcs1_rdy : std_logic;                                        -- controller ready
-signal rmcs1_ie : std_logic;                                         -- interrupt enable
-signal rmcs1_fnc : std_logic_vector(4 downto 0);                     -- function code
-signal rmcs1_go : std_logic;                                         -- go
+signal rmcs1_rdy : std_logic := '1';                                        -- controller ready
+signal rmcs1_ie : std_logic := '0';                                         -- interrupt enable
+signal rmcs1_fnc : std_logic_vector(4 downto 0) := (others => '0');                     -- function code
+signal rmcs1_go : std_logic := '0';                                         -- go
 
 -- rmwc  17 776 702                                             -- word count
-signal rmwc : std_logic_vector(15 downto 0);
+signal rmwc : std_logic_vector(15 downto 0) := (others => '0');
 
 -- rmba  17 776 704                                             -- bus address
-signal rmba : std_logic_vector(15 downto 0);
+signal rmba : std_logic_vector(15 downto 0) := (others => '0');
 
 -- rmda  17 776 706                                             -- desired sector/track
-signal rmda_ta : std_logic_vector(7 downto 0);                       -- track
-signal rmda_sa : std_logic_vector(7 downto 0);                       -- sector
+signal rmda_ta : std_logic_vector(7 downto 0) := (others => '0');                       -- track
+signal rmda_sa : std_logic_vector(7 downto 0) := (others => '0');                       -- sector
 
 -- rmcs2  17 776 710                                            -- control/status 2
-signal rmcs2_dlt : std_logic;                                        -- data late
-signal rmcs2_wce : std_logic;                                        -- write check error
-signal rmcs2_pe : std_logic;                                        -- unibus parity error
+signal rmcs2_dlt : std_logic := '0';                                        -- data late
+signal rmcs2_wce : std_logic := '0';                                        -- write check error
+signal rmcs2_pe : std_logic := '0';                                        -- unibus parity error
 signal rmcs2_ned : std_logic;                                        -- nonexistent drive
-signal rmcs2_nem : std_logic;                                        -- nxm
-signal rmcs2_pge : std_logic;                                        -- program error
-signal rmcs2_mxf : std_logic;                                        -- missed transfer
-signal rmcs2_mdpe : std_logic;                                       -- massbus data parity error
-signal rmcs2_or : std_logic;                                         -- output ready
-signal rmcs2_ir : std_logic;                                         -- input ready
-signal rmcs2_clr : std_logic;                                        -- clear
-signal rmcs2_pat : std_logic;                                        -- parity test
-signal rmcs2_bai : std_logic;                                        -- bus address increment inhibit
-signal rmcs2_u : std_logic_vector(2 downto 0);                       -- drive select
+signal rmcs2_nem : std_logic := '0';                                        -- nxm
+signal rmcs2_pge : std_logic := '0';                                        -- program error
+signal rmcs2_mxf : std_logic := '0';                                        -- missed transfer
+signal rmcs2_mdpe : std_logic := '0';                                       -- massbus data parity error
+signal rmcs2_or : std_logic := '0';                                         -- output ready
+signal rmcs2_ir : std_logic := '1';                                         -- input ready
+signal rmcs2_clr : std_logic := '0';                                        -- clear
+signal rmcs2_pat : std_logic := '0';                                        -- parity test
+signal rmcs2_bai : std_logic := '0';                                        -- bus address increment inhibit
+signal rmcs2_u : std_logic_vector(2 downto 0) := "000";                       -- drive select
 
 -- rmds   17 776 712                                            -- drive status
-signal rmds_ata : std_logic;                                         -- attention active
+signal rmds_ata : std_logic := '0';                                         -- attention active
 signal rmds_err : std_logic;                                         -- composite error
-signal rmds_pip : std_logic;                                         -- positioning operation in progress
-signal rmds_mol : std_logic;                                         -- medium online
-signal rmds_wrl : std_logic;                                         -- write lock
-signal rmds_lst : std_logic;                                         -- last sector txfrd
-signal rmds_pgm : std_logic;                                         -- programmable
-signal rmds_dpr : std_logic;                                         -- drive preset
-signal rmds_dry : std_logic;                                         -- drive ready
-signal rmds_vv : std_logic;                                          -- volume valid
-signal rmds_om : std_logic;                                          --
+signal rmds_pip : std_logic := '0';                                         -- positioning operation in progress
+signal rmds_mol : std_logic := '1';                                         -- medium online
+signal rmds_wrl : std_logic := '0';                                         -- write lock
+signal rmds_lst : std_logic := '0';                                         -- last sector txfrd
+signal rmds_pgm : std_logic := '0';                                         -- programmable
+signal rmds_dpr : std_logic := '1';                                         -- drive preset
+signal rmds_dry : std_logic := '1';                                         -- drive ready
+signal rmds_vv : std_logic := '1';                                          -- volume valid
+signal rmds_om : std_logic := '0';                                          --
 
 -- rmer1  17 776 714                                            -- error status 1
-signal rmer1_dck : std_logic;                                        -- data check error
-signal rmer1_uns : std_logic;                                        -- drive unsafe
-signal rmer1_opi : std_logic;                                        -- operation incomplete
-signal rmer1_dte : std_logic;                                        -- drive timing error
-signal rmer1_wle : std_logic;                                        -- write lock error
-signal rmer1_iae : std_logic;                                        -- invalid access error
-signal rmer1_aoe : std_logic;                                        -- address overflow error
-signal rmer1_hcrc : std_logic;                                       -- header crc error
-signal rmer1_hce : std_logic;                                        -- header compare error
-signal rmer1_ech : std_logic;                                        -- ecc hard error
-signal rmer1_wcf : std_logic;                                        -- write clock fail
-signal rmer1_fer : std_logic;                                        -- format error
-signal rmer1_par : std_logic;                                        -- parity error
-signal rmer1_rmr : std_logic;                                        -- register modification refused
-signal rmer1_ilr : std_logic;                                        -- illegal register
-signal rmer1_ilf : std_logic;                                        -- illegal function
+signal rmer1_dck : std_logic := '0';                                        -- data check error
+signal rmer1_uns : std_logic := '0';                                        -- drive unsafe
+signal rmer1_opi : std_logic := '0';                                        -- operation incomplete
+signal rmer1_dte : std_logic := '0';                                        -- drive timing error
+signal rmer1_wle : std_logic := '0';                                        -- write lock error
+signal rmer1_iae : std_logic := '0';                                        -- invalid access error
+signal rmer1_aoe : std_logic := '0';                                        -- address overflow error
+signal rmer1_hcrc : std_logic := '0';                                       -- header crc error
+signal rmer1_hce : std_logic := '0';                                        -- header compare error
+signal rmer1_ech : std_logic := '0';                                        -- ecc hard error
+signal rmer1_wcf : std_logic := '0';                                        -- write clock fail
+signal rmer1_fer : std_logic := '0';                                        -- format error
+signal rmer1_par : std_logic := '0';                                        -- parity error
+signal rmer1_rmr : std_logic := '0';                                        -- register modification refused
+signal rmer1_ilr : std_logic := '0';                                        -- illegal register
+signal rmer1_ilf : std_logic := '0';                                        -- illegal function
 
 -- rmas  17 776 716                                             -- attention summary
 
 -- rmla  17 776 720                                             -- look ahead
-signal rmla_sc : std_logic_vector(4 downto 0);                       -- sector count
+signal rmla_sc : std_logic_vector(4 downto 0) := "00000";                       -- sector count
 
 -- rmmr1  17 776 724                                             -- maintenance register
-signal rmmr1 : std_logic_vector(15 downto 0);
+signal rmmr1 : std_logic_vector(15 downto 0) := "0000000000001000";
 
 -- rmdt  17 776 726                                             -- drive type
 
 -- rmsn  17 776 730                                             -- serial number
 
 -- rmof  17 776 732                                             -- offset
-signal rmof_fmt : std_logic;
-signal rmof_eci : std_logic;
-signal rmof_hci : std_logic;
-signal rmof_ofd : std_logic;
+signal rmof_fmt : std_logic := '0';
+signal rmof_eci : std_logic := '0';
+signal rmof_hci : std_logic := '0';
+signal rmof_ofd : std_logic := '0';
 
 -- rmdc  17 776 734                                             -- cylinder
-signal rmdc : std_logic_vector(15 downto 0);                         -- desired cylinder number
+signal rmdc : std_logic_vector(15 downto 0) := (others => '0');                         -- desired cylinder number
 
 -- rmhr  17 776 736                                                  -- holding register (rm05) current cylinder (rp0x)
 --signal rmhr : std_logic_vector(15 downto 0);                         -- holding register
 
 -- rmmr2 17 776 740
-signal rmmr2 : std_logic_vector(15 downto 0);
+signal rmmr2 : std_logic_vector(15 downto 0) := "0" & o"11777";
 
 -- rmer2 17 776 742
-signal rmer2_dpe : std_logic;                                        -- data parity error
-signal rmer2_dvc : std_logic;                                        -- device check
-signal rmer2_lbc : std_logic;                                        -- loss of bit check
-signal rmer2_lsc : std_logic;                                        -- loss of system clock
-signal rmer2_ivc : std_logic;                                        -- invalid command
-signal rmer2_ope : std_logic;                                        -- operator plug error
-signal rmer2_ski : std_logic;                                        -- seek incomplete
-signal rmer2_bse : std_logic;                                        -- bad sector error
+signal rmer2_dpe : std_logic := '0';                                        -- data parity error
+signal rmer2_dvc : std_logic := '0';                                        -- device check
+signal rmer2_lbc : std_logic := '0';                                        -- loss of bit check
+signal rmer2_lsc : std_logic := '0';                                        -- loss of system clock
+signal rmer2_ivc : std_logic := '0';                                        -- invalid command
+signal rmer2_ope : std_logic := '0';                                        -- operator plug error
+signal rmer2_ski : std_logic := '0';                                        -- seek incomplete
+signal rmer2_bse : std_logic := '0';                                        -- bad sector error
 
 -- rmec1 17 776 744
 
 -- rmec2 17 776 746
 
 -- rmbae 17 776 750
-signal rmbae : std_logic_vector(5 downto 0);
+signal rmbae : std_logic_vector(5 downto 0) := (others => '0');
 
 -- rmcs3 17 776 752
-signal rmcs3_ape : std_logic;
-signal rmcs3_dpe : std_logic_vector(1 downto 0);
-signal rmcs3_wce : std_logic_vector(1 downto 0);
-signal rmcs3_dbl : std_logic;
+signal rmcs3_ape : std_logic := '0';
+signal rmcs3_dpe : std_logic_vector(1 downto 0) := (others => '0');
+signal rmcs3_wce : std_logic_vector(1 downto 0) := (others => '0');
+signal rmcs3_dbl : std_logic := '0';
 signal rmcs3_ie : std_logic;
-signal rmcs3_ipck : std_logic_vector(3 downto 0);
+signal rmcs3_ipck : std_logic_vector(3 downto 0) := (others => '0');
 
 
 -- controller internals
@@ -218,7 +218,6 @@ signal wrkdb : std_logic_vector(15 downto 0);
 
 signal error_reset : std_logic := '1';
 signal rmclock : integer range 0 to 4095 := 0;
-signal rmclock_piptimer : integer range 0 to 3 := 0;
 
 signal rmcs1_rdyset : std_logic := '0';
 signal rmds_ataset : std_logic := '0';
@@ -1171,6 +1170,9 @@ begin
                   rmmr2 <= "0" & o"11777";
 
                end if;
+            else
+               write_start <= '0';
+               sdcard_read_start <= '0';
             end if;
 
          end if;
@@ -1483,6 +1485,17 @@ begin
 
                end case;
 
+            else
+               npr <= '0';
+               busmaster_state <= busmaster_idle;
+               sdcard_read_ack <= '0';
+               sdcard_write_start <= '0';
+               sdcard_write_ack <= '0';
+               sdcard_xfer_write <= '0';
+               bus_master_control_dati <= '0';
+               bus_master_control_dato <= '0';
+               rh70_bus_master_control_dati <= '0';
+               rh70_bus_master_control_dato <= '0';
             end if;
 
          end if;

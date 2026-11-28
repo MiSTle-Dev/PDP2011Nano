@@ -152,6 +152,7 @@ signal vttype     : integer;
 signal rh_type    : integer range 1 to 7;
 signal system_rh_type : std_logic_vector(2 downto 0);
 signal system_console : std_logic;
+signal system_bootrom : std_logic;
 
 component CLKDIV
     generic (
@@ -286,6 +287,7 @@ module_inst: entity work.sysctrl
   system_color         => color,
   system_rh_type       => system_rh_type,
   system_console       => system_console,
+  system_bootrom       => system_bootrom,
 
   -- port io (used to expose rs232)
   port_status         => (others=>'0'),
@@ -439,13 +441,12 @@ end process;
 
 sys_reset <= system_reset(1) or system_reset(0) or not pll_lock;
 
--- 25.2 Mhz system clock synchronous reset for the CPU
-cpu_reset_sync : process (clk_pixel, pll_lock)
+cpu_reset_sync : process (clk_pixel_x4, pll_lock)
 begin
     if pll_lock = '0' then
         cpu_reset_s1 <= '1';
         cpu_reset_s2 <= '1';
-    elsif rising_edge(clk_pixel) then
+    elsif rising_edge(clk_pixel_x4) then
         cpu_reset_s1 <= sys_reset or powerup_reset;
         cpu_reset_s2 <= cpu_reset_s1;
     end if;
@@ -517,6 +518,7 @@ pdp11_inst: entity work.top
     vtreset        => not pll_lock,
     modelcode      => modelcode,
     serial_console => system_console,
+    system_bootrom => system_bootrom,
     have_rk        => have_rk,
     have_rl        => have_rl,
     have_rh        => have_rh,

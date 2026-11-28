@@ -73,27 +73,6 @@ end paneldriver;
 
 architecture implementation of paneldriver is
 
-component paneldb is
-   port(
-      sw : in std_logic_vector(11 downto 0);
-      dsw : out std_logic_vector(11 downto 0);
-
-      clkin : in std_logic;
-      reset : in std_logic
-   );
-end component;
-
-component panelos is
-   port(
-      sw : in std_logic;
-      psw : out std_logic;
-
-      clkin : in std_logic;
-      reset : in std_logic
-   );
-end component;
-
-
 signal counter : std_logic_vector(15 downto 0);
 
 signal seq : integer range 0 to 15;
@@ -192,19 +171,19 @@ signal cons_parl_counter : counter_t;
 
 begin
 
-   db1: paneldb port map(
+   db1: entity work.paneldb port map(
       sw => panel_sw_raw1,
       dsw => panel_sw_deb1,
       clkin => clkin,
       reset => reset
    );
-   db2: paneldb port map(
+   db2: entity work.paneldb port map(
       sw => panel_sw_raw2,
       dsw => panel_sw_deb2,
       clkin => clkin,
       reset => reset
    );
-   db3: paneldb port map(
+   db3: entity work.paneldb port map(
       sw => panel_sw_raw3,
       dsw => panel_sw_deb3,
       clkin => clkin,
@@ -239,31 +218,31 @@ begin
    cons_ena <= panel_sw_ena;
    cons_inst <= panel_sw_inst;
 
-   pl_load: panelos port map(
+   pl_load: entity work.panelos port map(
       sw => panel_sw_load,
       psw => cons_load,
       clkin => clkin,
       reset => reset
    );
-   pl_exa: panelos port map(
+   pl_exa: entity work.panelos port map(
       sw => panel_sw_exa,
       psw => cons_exa,
       clkin => clkin,
       reset => reset
    );
-   pl_dep: panelos port map(
+   pl_dep: entity work.panelos port map(
       sw => panel_sw_dep,
       psw => cons_dep,
       clkin => clkin,
       reset => reset
    );
-   pl_cont: panelos port map(
+   pl_cont: entity work.panelos port map(
       sw => panel_sw_cont,
       psw => cons_cont,
       clkin => clkin,
       reset => reset
    );
-   pl_start: panelos port map(
+   pl_start: entity work.panelos port map(
       sw => panel_sw_start,
       psw => cons_start,
       clkin => clkin,
