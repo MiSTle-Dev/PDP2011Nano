@@ -45,10 +45,6 @@ end tc11;
 
 architecture implementation of tc11 is
 
--- Block position across commands: the current design keeps the block address across commands until reset. 
--- Should a new command restart at block 0 or at TCDT instead?
-
-
 signal base_addr_match : std_logic;
 signal command_reg : std_logic_vector(15 downto 0) := (others => '0');
 signal word_count_reg : std_logic_vector(15 downto 0) := (others => '0');
@@ -108,7 +104,6 @@ begin
    base_addr_match <= '1' when base_addr(17 downto 4) = bus_addr(17 downto 4) and have_tc = 1 else '0';
    bus_addr_match <= base_addr_match;
 
-   -- DONE is hidden from the moment GO is written until the controller finishes
    command_done <= '1' when done_mark = go_toggle else '0';
 
    int_vector <= ivec;
@@ -158,17 +153,17 @@ begin
       end if;
    end process;
 
-   -- GO toggles go_toggle; the controller clock domain detects the change
-   process(all)
+   process(nclk)
    begin
-      if reset = '1' then
-         command_reg <= (others => '0');
-         word_count_reg <= (others => '0');
-         bus_address_reg <= (others => '0');
-         tcdt_reg <= (others => '0');
-         interrupt_enable <= '0';
-         go_toggle <= '0';
-      elsif rising_edge(nclk) then
+      if rising_edge(nclk) then
+         if reset = '1' then
+            command_reg <= (others => '0');
+            word_count_reg <= (others => '0');
+            bus_address_reg <= (others => '0');
+            tcdt_reg <= (others => '0');
+            interrupt_enable <= '0';
+            go_toggle <= '0';
+         else
          if base_addr_match = '1' and bus_control_dato = '1' and bus_control_datob = '0' then
             case bus_addr(3 downto 1) is
                when "001" =>
@@ -187,36 +182,38 @@ begin
                   null;
             end case;
          end if;
+         end if;
       end if;
    end process;
 
-   process(all)
+   process(clk)
    begin
-      if reset = '1' then
-         tape_state <= tape_idle;
-         npr <= '0';
-         bus_master_addr <= (others => '0');
-         bus_master_dato <= (others => '0');
-         bus_master_control_dati <= '0';
-         bus_master_control_dato <= '0';
-         sdcard_addr <= (others => '0');
-         sdcard_read_start <= '0';
-         sdcard_read_ack <= '0';
-         sdcard_write_start <= '0';
-         sdcard_write_ack <= '0';
-         sdcard_xfer_addr <= 0;
-         sdcard_xfer_in <= (others => '0');
-         sdcard_xfer_write <= '0';
-         dma_word_count <= (others => '0');
-         dma_address <= (others => '0');
-         sector_word_count <= 0;
-         cmd_write <= '0';
-         go_sync <= '0';
-         done_mark <= '0';
-         controller_error <= '0';
-         command_error <= '0';
-         interrupt_pending <= '0';
-      elsif rising_edge(clk) then
+      if rising_edge(clk) then
+         if reset = '1' then
+            tape_state <= tape_idle;
+            npr <= '0';
+            bus_master_addr <= (others => '0');
+            bus_master_dato <= (others => '0');
+            bus_master_control_dati <= '0';
+            bus_master_control_dato <= '0';
+            sdcard_addr <= (others => '0');
+            sdcard_read_start <= '0';
+            sdcard_read_ack <= '0';
+            sdcard_write_start <= '0';
+            sdcard_write_ack <= '0';
+            sdcard_xfer_addr <= 0;
+            sdcard_xfer_in <= (others => '0');
+            sdcard_xfer_write <= '0';
+            dma_word_count <= (others => '0');
+            dma_address <= (others => '0');
+            sector_word_count <= 0;
+            cmd_write <= '0';
+            go_sync <= '0';
+            done_mark <= '0';
+            controller_error <= '0';
+            command_error <= '0';
+            interrupt_pending <= '0';
+         else
          bus_master_control_dati <= '0';
          bus_master_control_dato <= '0';
          go_sync <= go_toggle;
@@ -279,8 +276,6 @@ begin
                   end if;
                end if;
 
-            -- sdcard_xfer_out lags sdcard_xfer_addr by one controller_clk,
-            -- so the address runs one word ahead of the word being sent
             when tape_read_prep =>
                sdcard_xfer_addr <= 0;
                tape_state <= tape_read_wait;
@@ -316,8 +311,6 @@ begin
                   tape_state <= tape_next_block;
                end if;
 
-            -- DATI is registered as in rk11.vhd: the data is read in the
-            -- cycle after control_dati is asserted
             when tape_write_req =>
                bus_master_addr <= dma_address;
                bus_master_control_dati <= '1';
@@ -406,6 +399,7 @@ begin
             when others =>
                tape_state <= tape_idle;
          end case;
+         end if;
       end if;
    end process;
 
