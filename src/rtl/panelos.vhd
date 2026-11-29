@@ -35,9 +35,9 @@ signal old : std_logic;
 
 begin
 
-   process(clkin, reset)
+   process(clkin)
    begin
-      if clkin = '1' and clkin'event then
+      if rising_edge(clkin) then
          if reset = '1' then
             psw <= '0';
             old <= '0';

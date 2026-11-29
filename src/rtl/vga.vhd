@@ -168,7 +168,7 @@ begin
 
    process(clk50mhz)
    begin
-      if clk50mhz = '1' and clk50mhz'event then
+      if rising_edge(clk50mhz) then
          if reset = '1' then
             vgaclk <= '0';
          else
@@ -182,7 +182,7 @@ begin
 
    process(clk)
    begin
-      if clk = '1' and clk'event then
+      if rising_edge(clk) then
          if charbuf_addr_match = '1' then
             chaddr <= bus_addr(11 downto 1);
             if bus_control_dato = '1' then
@@ -200,7 +200,7 @@ begin
    graphbuf0_addr_match <= '1' when vttype = 105 and base_addr_match = '1' and bus_addr(12 downto 10) = "100" else '0';
    process(clk, graphbuf0_addr_match)
    begin
-      if clk = '1' and clk'event then
+      if rising_edge(clk) then
          if graphbuf0_addr_match = '1' then
             g0addr <= bus_addr(9 downto 1);
             if bus_control_dato = '1' then
@@ -218,7 +218,7 @@ begin
    graphbuf1_addr_match <= '1' when vttype = 105 and base_addr_match = '1' and bus_addr(12 downto 10) = "101" else '0';
    process(clk, graphbuf1_addr_match)
    begin
-      if clk = '1' and clk'event then
+      if rising_edge(clk) then
          if graphbuf1_addr_match = '1' then
             g1addr <= bus_addr(9 downto 1);
             if bus_control_dato = '1' then
@@ -241,7 +241,7 @@ begin
       variable vga_fontrowindex_v : std_logic_vector(4 downto 0);
       variable vga_fontcolumnindex_v : std_logic_vector(2 downto 0);
    begin
-      if vgaclk='1' and vgaclk'event then
+      if rising_edge(vgaclk) then
          if reset = '1' then
             vga_col <= 0;
             vga_row <= 0;

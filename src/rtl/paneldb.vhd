@@ -42,9 +42,9 @@ signal prevsample : std_logic_vector(11 downto 0);
 
 begin
 
-   process(clkin, reset)
+   process(clkin)
    begin
-      if clkin = '1' and clkin'event then
+      if rising_edge(clkin) then
          if reset = '1' then
             r1: for i in 0 to 11 loop
                counter(i) <= (others => '0');

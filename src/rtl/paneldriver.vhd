@@ -249,9 +249,9 @@ begin
       reset => reset
    );
 
-   process(clkin, reset)
+   process(clkin)
    begin
-      if clkin = '1' and clkin'event then
+      if rising_edge(clkin) then
          if reset = '1' then
             counter <= (others => '1');                              -- causes the counter overflow to happen soon, so that'll take care of resetting all the counters
             seq <= 0;

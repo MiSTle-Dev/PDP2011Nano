@@ -79,9 +79,9 @@ begin
       499999 when 50,
       416666 when others;
 
-   process(clk, reset, lineclk)
+   process(clk)
    begin
-      if clk = '1' and clk'event then
+      if rising_edge(clk) then
          if reset = '1' then
 
             br <= '0';
@@ -155,9 +155,9 @@ begin
 
    end process;
 
-   process(clk50mhz, reset)
+   process(clk50mhz)
    begin
-      if clk50mhz = '1' and clk50mhz'event then
+      if rising_edge(clk50mhz) then
          if reset = '1' then
             counter <= 0;
             lineclk <= '0';

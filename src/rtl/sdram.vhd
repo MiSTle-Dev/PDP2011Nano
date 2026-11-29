@@ -16,8 +16,7 @@
 
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
-use IEEE.STD_LOGIC_ARITH.ALL;
-use IEEE.STD_LOGIC_UNSIGNED.ALL;
+use IEEE.NUMERIC_STD.ALL;
 
 entity sdram is
    generic(
@@ -110,7 +109,7 @@ signal reset_c0_s1 : std_logic := '1';
 signal reset_c0_s2 : std_logic := '1';
 signal pix_s1 : std_logic := '0';
 signal pix_s2 : std_logic := '0';
-signal phase_cnt : std_logic_vector(1 downto 0) := (others => '0');
+signal phase_cnt : unsigned(1 downto 0) := (others => '0');
 signal phase_locked : std_logic := '0';
 signal fsm_run : std_logic := '0';
 signal fsm_reset : std_logic;
@@ -200,7 +199,7 @@ begin
 
             cpuclk <= '0';
             cpureset <= '1';
-            cpuresetlength <= 126;
+            cpuresetlength <= 63;
             dram_refresh_count <= 1;
          else
 
@@ -217,7 +216,7 @@ begin
                   O_sdram_ba <= "00";
 
                   cpureset <= '1';
-                  cpuresetlength <= 126;
+                  cpuresetlength <= 63;
                   dram_counter <= 32767;
                   dram_fsm <= dram_poweron;
 
@@ -332,7 +331,7 @@ begin
                      cpuresetlength <= cpuresetlength - 1;
                   end if;
                   if ext_reset = '1' then
-                     cpuresetlength <= 126;
+                     cpuresetlength <= 63;
                      cpureset <= '1';
                   end if;
 
@@ -421,7 +420,7 @@ begin
                      dram_dqm <= (others => '0');
 
                      O_sdram_ba <= dram_bank_addr;
-
+                     dram_addr_bit1 <= addr(1);
                   end if;
 
                   -- write, t3-t4
@@ -435,10 +434,10 @@ begin
                      dram_dqm <= dram_write_dqm;
                      dram_dq <= dram_write_data;
                      O_sdram_ba <= dram_bank_addr;
+                     dram_addr_bit1 <= addr(1);
                   end if;
 
                   dram_fsm <= dram_c9;
-                  dram_addr_bit1 <= addr(1);
 
                cpuclk <= '0';
 

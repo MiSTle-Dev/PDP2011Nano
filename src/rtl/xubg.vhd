@@ -112,9 +112,9 @@ begin
 
 -- regular bus interface : handle register contents and dependent logic
 
-   process(clk, reset)
+   process(clk)
    begin
-      if clk = '1' and clk'event then
+      if rising_edge(clk) then
          if reset = '1' then
             mynpr <= '0';
             bmr <= '0';
@@ -205,9 +205,9 @@ begin
 
 -- clock divider for spi clock
 
-   process(clk, reset)
+   process(clk)
    begin
-      if clk = '1' and clk'event then
+      if rising_edge(clk) then
          clkcounter <= clkcounter + 1;
          xubg_clk <= clkcounter(0);
       end if;
@@ -216,9 +216,9 @@ begin
 -- state machine for spi communication to enc28j60
 
 
-   process(xubg_clk, reset)
+   process(xubg_clk)
    begin
-      if xubg_clk = '1' and xubg_clk'event then
+      if rising_edge(xubg_clk) then
 
          if reset = '1' then
             if have_xu_enc = 1 then

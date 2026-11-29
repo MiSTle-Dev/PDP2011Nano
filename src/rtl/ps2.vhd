@@ -192,12 +192,12 @@ begin
    base_addr_match <= '1' when base_addr(17 downto 2) = bus_addr(17 downto 2) else '0';
    bus_addr_match <= base_addr_match;
 
-   process(clk, reset)
+   process(clk)
       variable ps2_kbd_code : std_logic_vector(15 downto 0);
       variable ps2_kbd_tmp : ps2_queue_type(0 to 2);
       variable ps2_kbd_n : integer range 0 to 3;
    begin
-      if clk = '1' and clk'event then
+      if rising_edge(clk) then
          if reset = '1' then
 
             ps2_rxdone <= '0';

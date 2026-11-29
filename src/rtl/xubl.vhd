@@ -104,9 +104,9 @@ begin
 
 -- regular bus interface : handle register contents and dependent logic
 
-   process(clk, reset)
+   process(clk)
    begin
-      if clk = '1' and clk'event then
+      if rising_edge(clk) then
          if reset = '1' then
             if have_xu_enc = 1 then
                npr <= '0';
@@ -176,9 +176,9 @@ begin
 -- The current core enforces the length fields to be multiples
 -- of 8 - the low bits are masked.
 
-   process(xublclk, reset)
+   process(xublclk)
    begin
-      if xublclk = '1' and xublclk'event then
+      if rising_edge(xublclk) then
          if reset = '1' then
             if have_xu_enc = 1 then
                bus_master_addr <= (others => '0');

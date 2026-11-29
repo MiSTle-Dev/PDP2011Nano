@@ -249,9 +249,9 @@ begin
 
    ibs_er1 <= '0';                     -- er1 logic not implemented for now.
 
-   process(clk, base_addr_match, reset, have_ibv11)
+   process(clk)
    begin
-      if clk = '1' and clk'event then
+      if rising_edge(clk) then
          if have_ibv11 = 1 then
             if reset = '1' then
                interrupt_state <= i_idle;

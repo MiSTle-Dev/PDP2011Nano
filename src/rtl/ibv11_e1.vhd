@@ -192,7 +192,7 @@ gpib_buffer_inst : component altera_gpio_lite
 
    sync: process(clk)
    begin
-      if clk = '1' and clk'event then
+      if rising_edge(clk) then
          r1 <= unsynced;
          r2 <= r1;
       end if;

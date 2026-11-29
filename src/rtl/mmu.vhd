@@ -748,9 +748,9 @@ sr0out_debug <= sr0;
 
 
 -- handle updates to pdr for w and a bits
-   process(clk, reset)
+   process(clk)
    begin
-      if clk = '1' and clk'event then
+      if rising_edge(clk) then
          -- synthesis translate_off
          assert reset = '1' or cpu_lookup_ready = '1' or (cpu_rd = '0' and cpu_wr = '0')
             report "MMU lookup must complete before the architectural clock edge"

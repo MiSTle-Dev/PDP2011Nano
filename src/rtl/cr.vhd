@@ -144,10 +144,10 @@ begin
    pir_in <= pir;
 
 
-   process(clk, reset)
+   process(clk)
    begin
 
-      if clk = '1' and clk'event then
+      if rising_edge(clk) then
          if reset = '1' then
 
             nxm <= '0';

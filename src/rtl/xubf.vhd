@@ -110,9 +110,9 @@ begin
 
 -- regular bus interface : handle register contents and dependent logic
 
-   process(clk, reset)
+   process(clk)
    begin
-      if clk = '1' and clk'event then
+      if rising_edge(clk) then
          if reset = '1' then
             if have_xu_esp = 1 then
                npr <= '0';
@@ -188,9 +188,9 @@ begin
 -- cannot depend on the xubf-to-esp stream.
 
 
-   process(xubfclk, reset)
+   process(xubfclk)
    begin
-      if xubfclk = '1' and xubfclk'event then
+      if rising_edge(xubfclk) then
          if reset = '1' then
             if have_xu_esp = 1 then
                bus_master_addr <= (others => '0');

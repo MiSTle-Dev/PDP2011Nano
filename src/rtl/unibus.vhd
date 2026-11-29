@@ -1309,7 +1309,7 @@ begin
       clk => clk
    );
 
-   rh70_bus_master_nxm <= '1' when addr_match = '0' and cpu_npg = '1' and rh0_npr = '1' and have_rh70 = 1 else '0';
+   rh70_bus_master_nxm <= '1' when addr_match = '0' and cpu_npg = '1' and rh0_npr = '1' and have_rh70 = 1 and (rh70_bus_master_control_dati = '1' or rh70_bus_master_control_dato = '1') else '0';
    rh0: entity work.rh11 port map(
       base_addr => o"776700",
       ivec => o"254",
@@ -1995,7 +1995,7 @@ begin
    cons_consphy <= cpu_cons_consphy;
    process(nclk)
    begin
-      if nclk = '1' and nclk'event then
+      if rising_edge(nclk) then
          if unibus_control_dati = '1' or unibus_control_dato = '1' then
             cons_progphy <= "1111" & unibus_addr;
          else
@@ -2174,9 +2174,9 @@ begin
 
 -- npr logic
 
-   process(nclk, reset)
+   process(nclk)
    begin
-      if nclk = '1' and nclk'event then
+      if rising_edge(nclk) then
          if reset = '1' then
             cpu_npr <= '0';
 --            cpu_br7 <= '0';

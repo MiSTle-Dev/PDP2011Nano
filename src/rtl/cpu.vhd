@@ -1155,7 +1155,7 @@ begin
       variable v_fpsop2 : std_logic;
       variable v_fpao : std_logic;
    begin
-      if clk='1' and clk'event then
+      if rising_edge(clk) then
 
 --
 -- synchronous reset; setup some signals that must have a known value after a reset signal to the cpu
@@ -3840,10 +3840,7 @@ begin
 
 -- base instruction set alu
 
-   process(alu_input, alus_input, ir, psw(3 downto 0), pswmf(7 downto 4),
-      ir_sop, ir_dop, ir_mfpi, ir_csm, ir_mfpd, ir_mtpi, ir_mtpd, ir_mtps, ir_mfps, ir_dopr, ir_mpr, ir_fpsop1,
-      have_csm, have_mfp, have_mtps, have_xor, have_mpr, fps, fec,
-      modelcode)
+   process(all)
       variable result : std_logic_vector(15 downto 0);
       variable result8 : std_logic_vector(7 downto 0);
    begin
@@ -4548,7 +4545,7 @@ begin
 
    process(clk)
    begin
-      if clk = '1' and clk'event then
+      if rising_edge(clk) then
          if have_eisinst = 1 and ir_dopr = '1' and ir(11) = '0' then
             case ir(10 downto 9) is
 
@@ -4787,7 +4784,7 @@ begin
    process(clk)
       variable v_caseworkaround : std_logic_vector(3 downto 0);
    begin
-      if clk = '1' and clk'event then
+      if rising_edge(clk) then
          if have_fisinst = 1 and ir_fis = '1' then
 
             if fis_load = '1' then
@@ -5119,10 +5116,10 @@ begin
 -- floating point alu
 --
 
-   process(clk, reset, falu_pending_clear, ir_fpao, falu_load, falu_input, falus_input, ir_wait)
+   process(clk, falu_pending_clear, ir_fpao, falu_load, falu_input, falus_input, ir_wait)
       variable v_caseworkaround : std_logic_vector(3 downto 0);
    begin
-      if clk = '1' and clk'event then
+      if rising_edge(clk) then
 
          if have_fpu = 1 and reset = '1' then
             falu_done <= '0';

@@ -139,9 +139,9 @@ begin
    vga_doubleheight <= doubleheight;
    vga_doubleheight_low <= doubleheight_low;
 
-   process(clk, reset)
+   process(clk)
    begin
-      if clk = '1' and clk'event then
+      if rising_edge(clk) then
          if reset = '1' then
 
             cursor <= (others => '0');

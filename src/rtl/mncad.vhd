@@ -110,9 +110,9 @@ begin
    adcsr_nxc <= ad_nxc;
    ad_channel <= adcsr_muxch;
 
-   process(clk, base_addr_match, reset, have_mncad)
+   process(clk)
    begin
-      if clk = '1' and clk'event then
+      if rising_edge(clk) then
          if reset = '1' then
             if have_mncad = 1 then
                interrupt_trigger1 <= '0';

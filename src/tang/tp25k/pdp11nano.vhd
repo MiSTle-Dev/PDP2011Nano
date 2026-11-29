@@ -121,6 +121,8 @@ signal cpu_reset : std_logic;
 signal cpu_reset_async : std_logic;
 signal cpu_reset_s1 : std_logic := '1';
 signal cpu_reset_s2 : std_logic := '1';
+signal cpu_powerup_s1 : std_logic := '1';
+signal cpu_powerup_s2 : std_logic := '1';
 constant powerup_reset_cycles : positive := 2 * 25200000;
 signal powerup_reset_count : natural range 0 to powerup_reset_cycles := 0;
 signal powerup_reset : std_logic := '1';
@@ -424,7 +426,7 @@ begin
     end loop;
 end process;
 
-powerup_reset_delay : process(clk_pixel, pll_lock)
+powerup_reset_delay : process(all)
 begin
     if pll_lock = '0' then
         powerup_reset_count <= 0;
@@ -441,14 +443,18 @@ end process;
 
 sys_reset <= system_reset(1) or system_reset(0) or not pll_lock;
 
-cpu_reset_sync : process (clk_pixel_x4, pll_lock)
+cpu_reset_sync : process(all)
 begin
     if pll_lock = '0' then
         cpu_reset_s1 <= '1';
         cpu_reset_s2 <= '1';
+        cpu_powerup_s1 <= '1';
+        cpu_powerup_s2 <= '1';
     elsif rising_edge(clk_pixel_x4) then
-        cpu_reset_s1 <= sys_reset or powerup_reset;
+        cpu_reset_s1 <= sys_reset;
         cpu_reset_s2 <= cpu_reset_s1;
+        cpu_powerup_s1 <= powerup_reset;
+        cpu_powerup_s2 <= cpu_powerup_s1;
     end if;
 end process;
 
@@ -515,6 +521,7 @@ pdp11_inst: entity work.top
     clk_100        => clk_pixel_x4,-- 100.8 Mhz
     clk_25         => clk_pixel,   -- 25.2 Mhz
     reset          => cpu_reset_s2,
+    powerup_reset  => cpu_powerup_s2,
     vtreset        => not pll_lock,
     modelcode      => modelcode,
     serial_console => system_console,

@@ -194,17 +194,32 @@ signal cons_map18 : std_logic;
 signal cons_map22 : std_logic;
 
 signal cons_reset : std_logic;
+signal ext_reset_s1 : std_logic := '1';
+signal ext_reset_s2 : std_logic := '1';
 signal mmu_ready : std_logic;
 
 begin
 
    bootrom_sel <= boot_odt when system_bootrom = '1' else boot_pdp2011;
 
+   ext_reset_sync : process(clk_100)
+   begin
+      if rising_edge(clk_100) then
+         if reset = '1' then
+            ext_reset_s1 <= '1';
+            ext_reset_s2 <= '1';
+         else
+            ext_reset_s1 <= cons_reset or powerup_reset;
+            ext_reset_s2 <= ext_reset_s1;
+         end if;
+      end if;
+   end process;
+
    pdp11: entity work.unibus
    port map(
       modelcode => modelcode,  -- 24,45,70,94...
       bootrom => bootrom_sel,
-      lookup_clk => clk_50,
+      lookup_clk => clk_100,
       sdcard_clk => clk_25,
       mmu_ready => mmu_ready,
 
@@ -337,7 +352,7 @@ begin
       dram_clk => dram_clk,
 
       reset => reset,
-      ext_reset => cons_reset or powerup_reset,
+      ext_reset => ext_reset_s2,
       cpureset => cpureset,
       cpuclk => cpuclk,
       c0 => clk_100,
@@ -421,6 +436,7 @@ begin
       have_act => have_act,     --Screen activity
 
       cpuclk => cpuclk,
+      lookup_clk => clk_100,
       clk50mhz => clk_50,
       reset => vtreset 
    );

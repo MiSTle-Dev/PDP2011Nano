@@ -79,14 +79,14 @@ begin
 
    process(clk, we, w_loc, d)
    begin
-      if clk = '1' and clk'event then
+      if rising_edge(clk) then
          if we = '1' and w_loc /= "0111" then
             regs(conv_integer(w_loc)) <= d;
          end if;
       end if;
    end process;
 
-   process(r_loc, regs, raddr)
+   process(all)
    begin
       if r_loc /= "0111" then
          o <= regs(conv_integer(r_loc));

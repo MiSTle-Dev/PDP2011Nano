@@ -121,9 +121,9 @@ begin
    dr11c_csr0 <= csr0 when have_dr11c_loopback = 0 else '0';
    dr11c_csr1 <= csr1 when have_dr11c_loopback = 0 else '0';
 
-   process(clk, base_addr_match, reset, have_dr11c)
+   process(clk)
    begin
-      if clk = '1' and clk'event then
+      if rising_edge(clk) then
          if reset = '1' then
             if have_dr11c = 1 then
                reqa_trigger <= '0';

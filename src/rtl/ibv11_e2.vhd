@@ -85,7 +85,7 @@ begin
 
    sync: process(clk)
    begin
-      if clk = '1' and clk'event then
+      if rising_edge(clk) then
          r1 <= eoi & atn & ifc & ren & srq & nrfd & dav & ndac & dio;
          r2 <= r1;
       end if;

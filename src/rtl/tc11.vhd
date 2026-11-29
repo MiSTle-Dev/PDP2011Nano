@@ -137,9 +137,7 @@ begin
       reset => reset
    );
 
-      process(base_addr_match, bus_addr, bus_control_dati, command_reg, command_done,
-         command_error, controller_error, interrupt_enable,
-         word_count_reg, bus_address_reg, tcdt_reg)
+      process(all)
    begin
       bus_dati <= (others => '0');
       if base_addr_match = '1' and bus_control_dati = '1' then
@@ -161,7 +159,7 @@ begin
    end process;
 
    -- GO toggles go_toggle; the controller clock domain detects the change
-   process(nclk, reset)
+   process(all)
    begin
       if reset = '1' then
          command_reg <= (others => '0');
@@ -170,7 +168,7 @@ begin
          tcdt_reg <= (others => '0');
          interrupt_enable <= '0';
          go_toggle <= '0';
-      elsif nclk = '1' and nclk'event then
+      elsif rising_edge(nclk) then
          if base_addr_match = '1' and bus_control_dato = '1' and bus_control_datob = '0' then
             case bus_addr(3 downto 1) is
                when "001" =>
@@ -192,7 +190,7 @@ begin
       end if;
    end process;
 
-   process(clk, reset)
+   process(all)
    begin
       if reset = '1' then
          tape_state <= tape_idle;
@@ -218,7 +216,7 @@ begin
          controller_error <= '0';
          command_error <= '0';
          interrupt_pending <= '0';
-      elsif clk = '1' and clk'event then
+      elsif rising_edge(clk) then
          bus_master_control_dati <= '0';
          bus_master_control_dato <= '0';
          go_sync <= go_toggle;

@@ -70,7 +70,7 @@ begin
          when others =>
             tmax <= 0;
       end case;
-      if clk50mhz = '1'and clk50mhz' event then
+      if rising_edge(clk50mhz) then
          if state /= nextstate then
             t <= 0;
          elsif t /= tmax then
@@ -80,17 +80,17 @@ begin
    end process;
 
    -- register for state
-   process(clk50mhz, reset)
+   process(all)
    begin
       if reset = '1' then
          state <= idle;
-      elsif clk50mhz = '1'and clk50mhz'event then
+      elsif rising_edge(clk50mhz) then
          state <= nextstate;
       end if;
    end process;
 
    -- logic for state
-   process(state, send_byte, err2, dav_rcv, t, tmax, nrfd_rcv, clr_dav,ton)
+   process(all)
    begin
       case state is
 
@@ -140,7 +140,7 @@ begin
    end process;
 
    -- logic for outputs
-   process(state)
+   process(all)
    begin
       case state is
          when idle =>

@@ -548,7 +548,7 @@ constant vga_font : std_logic_vector(0 to 32767) :=                          -- 
 begin
    process(vgaclk)
    begin
-      if vgaclk='1' and vgaclk'event then
+      if rising_edge(vgaclk) then
          pix <= vga_font(conv_integer(ix));
       end if;
    end process;

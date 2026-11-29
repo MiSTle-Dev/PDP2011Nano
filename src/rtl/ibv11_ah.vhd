@@ -46,7 +46,7 @@ begin
 
    process(clk)
    begin
-      if clk = '1'and clk'event then
+      if rising_edge(clk) then
          if dav_rcv = '1'and write_to_ibd = '1'then
             dac_ff <= '1';
          elsif dav_rcv = '0' or reset = '1'then

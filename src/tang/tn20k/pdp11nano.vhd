@@ -463,7 +463,7 @@ begin
     end loop;
 end process;
 
-powerup_reset_delay : process(clk_pixel, pll_lock)
+powerup_reset_delay : process(all)
 begin
     if pll_lock = '0' then
         powerup_reset_count <= 0;
@@ -480,7 +480,7 @@ end process;
 
 sys_reset <= system_reset(1) or system_reset(0) or not pll_lock;
 
-cpu_reset_sync : process (clk_pixel_x4, pll_lock)
+cpu_reset_sync : process(all)
 begin
     if pll_lock = '0' then
         cpu_reset_s1 <= '1';
