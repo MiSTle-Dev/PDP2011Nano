@@ -433,7 +433,7 @@ begin
       have_act => have_act,     --Screen activity
 
       cpuclk => cpuclk,
-      lookup_clk => clk_100,
+      lookup_clk => clk_50,
       clk50mhz => clk_50,
       reset => vtreset 
    );
