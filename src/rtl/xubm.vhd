@@ -94,9 +94,9 @@ begin
 
 -- regular bus interface : handle register contents and dependent logic
 
-   process(clk, reset)
+   process(clk)
    begin
-      if clk = '1' and clk'event then
+      if rising_edge(clk) then
          if reset = '1' then
             npr <= '0';
             localbus_npr <= '0';
@@ -179,9 +179,9 @@ begin
    end process;
 
 
-   process(xubmclk, reset)
+   process(xubmclk)
    begin
-      if xubmclk = '1' and xubmclk'event then
+      if rising_edge(xubmclk) then
          if reset = '1' then
             bus_master_addr <= (others => '0');
             bus_master_dato <= (others => '0');

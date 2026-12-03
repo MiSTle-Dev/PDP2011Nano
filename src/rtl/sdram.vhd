@@ -16,8 +16,7 @@
 
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
-use IEEE.STD_LOGIC_ARITH.ALL;
-use IEEE.STD_LOGIC_UNSIGNED.ALL;
+use IEEE.NUMERIC_STD.ALL;
 
 entity sdram is
    generic(
@@ -76,7 +75,7 @@ signal dram_bank_addr : std_logic_vector(1 downto 0);
 signal dram_write_data : std_logic_vector(dram_dq'range);
 signal dram_write_dqm : std_logic_vector(dram_dqm'range);
 signal dram_read_data : std_logic_vector(15 downto 0);
-signal cpuresetlength : integer range 0 to 126 := 63;
+signal cpuresetlength : integer range 0 to 63 := 63;
 signal dram_addr_bit1 : std_logic;
 
 signal dram_counter : integer range 0 to 32767;
@@ -164,7 +163,7 @@ begin
 
             cpuclk <= '0';
             cpureset <= '1';
-            cpuresetlength <= 126;
+            cpuresetlength <= 63;
             dram_refresh_count <= 1;
          else
 
@@ -181,7 +180,7 @@ begin
                   O_sdram_ba <= "00";
 
                   cpureset <= '1';
-                  cpuresetlength <= 126;
+                  cpuresetlength <= 63;
                   dram_counter <= 32767;
                   dram_fsm <= dram_poweron;
 
@@ -296,7 +295,7 @@ begin
                      cpuresetlength <= cpuresetlength - 1;
                   end if;
                   if ext_reset = '1' then
-                     cpuresetlength <= 126;
+                     cpuresetlength <= 63;
                      cpureset <= '1';
                   end if;
 
@@ -385,7 +384,7 @@ begin
                      dram_dqm <= (others => '0');
 
                      O_sdram_ba <= dram_bank_addr;
-
+                     dram_addr_bit1 <= addr(1);
                   end if;
 
                   -- write, t3-t4
@@ -402,7 +401,6 @@ begin
                   end if;
 
                   dram_fsm <= dram_c9;
-                  dram_addr_bit1 <= addr(1);
 
                cpuclk <= '0';
 

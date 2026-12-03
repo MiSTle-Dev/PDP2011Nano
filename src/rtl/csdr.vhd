@@ -56,9 +56,9 @@ begin
    base_addr_match <= '1' when base_addr(17 downto 1) = bus_addr(17 downto 1) and have_csdr = 1 else '0';
    bus_addr_match <= base_addr_match;
 
-   process(clk, reset)
+   process(clk)
    begin
-      if clk = '1' and clk'event then
+      if rising_edge(clk) then
          if have_csdr = 1 then
             if reset = '1' then
                cd_reg <= "0000000000000000";

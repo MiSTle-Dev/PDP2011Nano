@@ -1086,7 +1086,7 @@ begin
 
    process(clk)
    begin
-      if clk = '1' and clk'event then
+      if rising_edge(clk) then
          if have_xu_esp = 1 then
             if bus_control_dato = '0' then
                bus_dati(7 downto 0) <= meme(conv_integer(bus_addr(13 downto 1)));
@@ -1098,7 +1098,7 @@ begin
 
    process(clk)
    begin
-      if clk = '1' and clk'event then
+      if rising_edge(clk) then
          if have_xu_esp = 1 then
             if base_addr_match = '1' and bus_control_dato = '1' then
                if bus_control_datob = '0' or (bus_control_datob = '1' and bus_addr(0) = '0') then

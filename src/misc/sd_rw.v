@@ -89,6 +89,9 @@ wire[31:0] resparg;
 reg        sdv1_maybe = 1'b0;
 reg [ 2:0] cmd8_cnt   = 0;
 reg [15:0] rca = 0;
+// hold off CMD0 after power-up so a freshly powered card has settled (about 166 ms at 25.2 MHz)
+reg [21:0] pwr_cnt = 0;
+wire       powered = SIMULATE ? 1'b1 : &pwr_cnt;
 
 localparam [3:0] CMD0      = 4'd0,
                  CMD8      = 4'd1,   // interface condition commands
@@ -215,9 +218,11 @@ always @ (posedge clk or negedge rstn)
         cmd8_cnt    <= 0;
         wr_err      <= 1'b0;
         werr_done   <= 1'b0;
+        pwr_cnt     <= 0;
     end else begin
         set_cmd(0,0,0,0);
         werr_done   <= 1'b0;
+        if(~powered) pwr_cnt <= pwr_cnt + 22'd1;
         if(sdcmd_stat == READING || sdcmd_stat == WRITING) begin
 	    // the question is: Do we also want to retry a failed
 	    // write? If this happens repeatedly it may wear out the
@@ -231,7 +236,7 @@ always @ (posedge clk or negedge rstn)
                 write_failed;
         end else if(~busy) begin
             case(sdcmd_stat)
-                CMD0    :   set_cmd(1, (SIMULATE?512:64000),  0,  'h00000000);
+                CMD0    :   if(powered) set_cmd(1, (SIMULATE?512:64000),  0,  'h00000000);
                 CMD8    :   set_cmd(1,                 512 ,  8,  'h000001aa);
                 CMD55_41:   set_cmd(1,                 512 , 55,  'h00000000);
                 ACMD41  :   set_cmd(1,                 256 , 41,  'h40100000);

@@ -10,7 +10,7 @@ package sd_bus_pkg is
       rstart : std_logic;                             -- read request, held until granted
       wstart : std_logic;                             -- write request, held until granted
       sector : std_logic_vector(31 downto 0);         -- sector number for the request
-      wbyte  : std_logic_vector(7 downto 0);          -- write data byte for sd_card.v outaddr
+      wbyte  : std_logic_vector(7 downto 0);          -- byte valid after one sd_clk at outaddr
    end record;
 
    -- sd_card.v -> controller (broadcast, the grant/done/outen fields are per slot)

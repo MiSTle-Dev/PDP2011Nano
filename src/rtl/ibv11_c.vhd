@@ -60,7 +60,7 @@ begin
          when others =>
             tmax <= 0;
       end case;
-      if clk = '1'and clk'event then
+      if rising_edge(clk) then
          if state /= nextstate then
             t <= 0;
          elsif t /= tmax then
@@ -70,17 +70,17 @@ begin
    end process;
 
    -- register for state
-   process(clk, reset)
+   process(all)
    begin
       if reset = '1' then
          state <= csbs;
-      elsif clk = '1'and clk'event then
+      elsif rising_edge(clk) then
          state <= nextstate;
       end if;
    end process;
 
    -- logic for state
-   process(state, tcs, t, tmax, dav_rcv)
+   process(all)
    begin
       if tcs = '0' then
          nextstate <= csbs;
@@ -111,7 +111,7 @@ begin
    end process;
 
    -- logic for outputs
-   process(state)
+   process(all)
    begin
       case state is
          when csbs =>

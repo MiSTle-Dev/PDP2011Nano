@@ -16,8 +16,7 @@
 
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
-use IEEE.STD_LOGIC_ARITH.ALL;
-use IEEE.STD_LOGIC_UNSIGNED.ALL;
+use IEEE.NUMERIC_STD.ALL;
 use work.sd_bus_pkg.all;
 
 entity rh11 is
@@ -91,123 +90,123 @@ signal interrupt_state : interrupt_state_type := i_idle;
 -- rmcs1 17 776 700                                             -- control/status 1
 signal rmcs1_sc : std_logic;                                         -- special condition
 signal rmcs1_tre : std_logic;                                        -- transfer error
-signal rmcs1_mcpe : std_logic;                                       -- mass control parity error
-signal rmcs1_dva : std_logic;                                        -- device available
-signal rmcs1_psel : std_logic;                                       -- port select
+signal rmcs1_mcpe : std_logic := '0';                                       -- mass control parity error
+signal rmcs1_dva : std_logic := '1';                                        -- device available
+signal rmcs1_psel : std_logic := '0';                                       -- port select
 signal rmcs1_bae : std_logic_vector(1 downto 0);                     -- bus address extension
-signal rmcs1_rdy : std_logic;                                        -- controller ready
-signal rmcs1_ie : std_logic;                                         -- interrupt enable
-signal rmcs1_fnc : std_logic_vector(4 downto 0);                     -- function code
-signal rmcs1_go : std_logic;                                         -- go
+signal rmcs1_rdy : std_logic := '1';                                        -- controller ready
+signal rmcs1_ie : std_logic := '0';                                         -- interrupt enable
+signal rmcs1_fnc : std_logic_vector(4 downto 0) := (others => '0');                     -- function code
+signal rmcs1_go : std_logic := '0';                                         -- go
 
 -- rmwc  17 776 702                                             -- word count
-signal rmwc : std_logic_vector(15 downto 0);
+signal rmwc : std_logic_vector(15 downto 0) := (others => '0');
 
 -- rmba  17 776 704                                             -- bus address
-signal rmba : std_logic_vector(15 downto 0);
+signal rmba : std_logic_vector(15 downto 0) := (others => '0');
 
 -- rmda  17 776 706                                             -- desired sector/track
-signal rmda_ta : std_logic_vector(7 downto 0);                       -- track
-signal rmda_sa : std_logic_vector(7 downto 0);                       -- sector
+signal rmda_ta : std_logic_vector(7 downto 0) := (others => '0');                       -- track
+signal rmda_sa : std_logic_vector(7 downto 0) := (others => '0');                       -- sector
 
 -- rmcs2  17 776 710                                            -- control/status 2
-signal rmcs2_dlt : std_logic;                                        -- data late
-signal rmcs2_wce : std_logic;                                        -- write check error
-signal rmcs2_pe : std_logic;                                        -- unibus parity error
+signal rmcs2_dlt : std_logic := '0';                                        -- data late
+signal rmcs2_wce : std_logic := '0';                                        -- write check error
+signal rmcs2_pe : std_logic := '0';                                        -- unibus parity error
 signal rmcs2_ned : std_logic;                                        -- nonexistent drive
-signal rmcs2_nem : std_logic;                                        -- nxm
-signal rmcs2_pge : std_logic;                                        -- program error
-signal rmcs2_mxf : std_logic;                                        -- missed transfer
-signal rmcs2_mdpe : std_logic;                                       -- massbus data parity error
-signal rmcs2_or : std_logic;                                         -- output ready
-signal rmcs2_ir : std_logic;                                         -- input ready
-signal rmcs2_clr : std_logic;                                        -- clear
-signal rmcs2_pat : std_logic;                                        -- parity test
-signal rmcs2_bai : std_logic;                                        -- bus address increment inhibit
-signal rmcs2_u : std_logic_vector(2 downto 0);                       -- drive select
+signal rmcs2_nem : std_logic := '0';                                        -- nxm
+signal rmcs2_pge : std_logic := '0';                                        -- program error
+signal rmcs2_mxf : std_logic := '0';                                        -- missed transfer
+signal rmcs2_mdpe : std_logic := '0';                                       -- massbus data parity error
+signal rmcs2_or : std_logic := '0';                                         -- output ready
+signal rmcs2_ir : std_logic := '1';                                         -- input ready
+signal rmcs2_clr : std_logic := '0';                                        -- clear
+signal rmcs2_pat : std_logic := '0';                                        -- parity test
+signal rmcs2_bai : std_logic := '0';                                        -- bus address increment inhibit
+signal rmcs2_u : std_logic_vector(2 downto 0) := "000";                       -- drive select
 
 -- rmds   17 776 712                                            -- drive status
-signal rmds_ata : std_logic;                                         -- attention active
+signal rmds_ata : std_logic := '0';                                         -- attention active
 signal rmds_err : std_logic;                                         -- composite error
-signal rmds_pip : std_logic;                                         -- positioning operation in progress
-signal rmds_mol : std_logic;                                         -- medium online
-signal rmds_wrl : std_logic;                                         -- write lock
-signal rmds_lst : std_logic;                                         -- last sector txfrd
-signal rmds_pgm : std_logic;                                         -- programmable
-signal rmds_dpr : std_logic;                                         -- drive preset
-signal rmds_dry : std_logic;                                         -- drive ready
-signal rmds_vv : std_logic;                                          -- volume valid
-signal rmds_om : std_logic;                                          --
+signal rmds_pip : std_logic := '0';                                         -- positioning operation in progress
+signal rmds_mol : std_logic := '1';                                         -- medium online
+signal rmds_wrl : std_logic := '0';                                         -- write lock
+signal rmds_lst : std_logic := '0';                                         -- last sector txfrd
+signal rmds_pgm : std_logic := '0';                                         -- programmable
+signal rmds_dpr : std_logic := '1';                                         -- drive preset
+signal rmds_dry : std_logic := '1';                                         -- drive ready
+signal rmds_vv : std_logic := '1';                                          -- volume valid
+signal rmds_om : std_logic := '0';                                          --
 
 -- rmer1  17 776 714                                            -- error status 1
-signal rmer1_dck : std_logic;                                        -- data check error
-signal rmer1_uns : std_logic;                                        -- drive unsafe
-signal rmer1_opi : std_logic;                                        -- operation incomplete
-signal rmer1_dte : std_logic;                                        -- drive timing error
-signal rmer1_wle : std_logic;                                        -- write lock error
-signal rmer1_iae : std_logic;                                        -- invalid access error
-signal rmer1_aoe : std_logic;                                        -- address overflow error
-signal rmer1_hcrc : std_logic;                                       -- header crc error
-signal rmer1_hce : std_logic;                                        -- header compare error
-signal rmer1_ech : std_logic;                                        -- ecc hard error
-signal rmer1_wcf : std_logic;                                        -- write clock fail
-signal rmer1_fer : std_logic;                                        -- format error
-signal rmer1_par : std_logic;                                        -- parity error
-signal rmer1_rmr : std_logic;                                        -- register modification refused
-signal rmer1_ilr : std_logic;                                        -- illegal register
-signal rmer1_ilf : std_logic;                                        -- illegal function
+signal rmer1_dck : std_logic := '0';                                        -- data check error
+signal rmer1_uns : std_logic := '0';                                        -- drive unsafe
+signal rmer1_opi : std_logic := '0';                                        -- operation incomplete
+signal rmer1_dte : std_logic := '0';                                        -- drive timing error
+signal rmer1_wle : std_logic := '0';                                        -- write lock error
+signal rmer1_iae : std_logic := '0';                                        -- invalid access error
+signal rmer1_aoe : std_logic := '0';                                        -- address overflow error
+signal rmer1_hcrc : std_logic := '0';                                       -- header crc error
+signal rmer1_hce : std_logic := '0';                                        -- header compare error
+signal rmer1_ech : std_logic := '0';                                        -- ecc hard error
+signal rmer1_wcf : std_logic := '0';                                        -- write clock fail
+signal rmer1_fer : std_logic := '0';                                        -- format error
+signal rmer1_par : std_logic := '0';                                        -- parity error
+signal rmer1_rmr : std_logic := '0';                                        -- register modification refused
+signal rmer1_ilr : std_logic := '0';                                        -- illegal register
+signal rmer1_ilf : std_logic := '0';                                        -- illegal function
 
 -- rmas  17 776 716                                             -- attention summary
 
 -- rmla  17 776 720                                             -- look ahead
-signal rmla_sc : std_logic_vector(4 downto 0);                       -- sector count
+signal rmla_sc : std_logic_vector(4 downto 0) := "00000";                       -- sector count
 
 -- rmmr1  17 776 724                                             -- maintenance register
-signal rmmr1 : std_logic_vector(15 downto 0);
+signal rmmr1 : std_logic_vector(15 downto 0) := "0000000000001000";
 
 -- rmdt  17 776 726                                             -- drive type
 
 -- rmsn  17 776 730                                             -- serial number
 
 -- rmof  17 776 732                                             -- offset
-signal rmof_fmt : std_logic;
-signal rmof_eci : std_logic;
-signal rmof_hci : std_logic;
-signal rmof_ofd : std_logic;
+signal rmof_fmt : std_logic := '0';
+signal rmof_eci : std_logic := '0';
+signal rmof_hci : std_logic := '0';
+signal rmof_ofd : std_logic := '0';
 
 -- rmdc  17 776 734                                             -- cylinder
-signal rmdc : std_logic_vector(15 downto 0);                         -- desired cylinder number
+signal rmdc : std_logic_vector(15 downto 0) := (others => '0');                         -- desired cylinder number
 
 -- rmhr  17 776 736                                                  -- holding register (rm05) current cylinder (rp0x)
 --signal rmhr : std_logic_vector(15 downto 0);                         -- holding register
 
 -- rmmr2 17 776 740
-signal rmmr2 : std_logic_vector(15 downto 0);
+signal rmmr2 : std_logic_vector(15 downto 0) := "0" & o"11777";
 
 -- rmer2 17 776 742
-signal rmer2_dpe : std_logic;                                        -- data parity error
-signal rmer2_dvc : std_logic;                                        -- device check
-signal rmer2_lbc : std_logic;                                        -- loss of bit check
-signal rmer2_lsc : std_logic;                                        -- loss of system clock
-signal rmer2_ivc : std_logic;                                        -- invalid command
-signal rmer2_ope : std_logic;                                        -- operator plug error
-signal rmer2_ski : std_logic;                                        -- seek incomplete
-signal rmer2_bse : std_logic;                                        -- bad sector error
+signal rmer2_dpe : std_logic := '0';                                        -- data parity error
+signal rmer2_dvc : std_logic := '0';                                        -- device check
+signal rmer2_lbc : std_logic := '0';                                        -- loss of bit check
+signal rmer2_lsc : std_logic := '0';                                        -- loss of system clock
+signal rmer2_ivc : std_logic := '0';                                        -- invalid command
+signal rmer2_ope : std_logic := '0';                                        -- operator plug error
+signal rmer2_ski : std_logic := '0';                                        -- seek incomplete
+signal rmer2_bse : std_logic := '0';                                        -- bad sector error
 
 -- rmec1 17 776 744
 
 -- rmec2 17 776 746
 
 -- rmbae 17 776 750
-signal rmbae : std_logic_vector(5 downto 0);
+signal rmbae : std_logic_vector(5 downto 0) := (others => '0');
 
 -- rmcs3 17 776 752
-signal rmcs3_ape : std_logic;
-signal rmcs3_dpe : std_logic_vector(1 downto 0);
-signal rmcs3_wce : std_logic_vector(1 downto 0);
-signal rmcs3_dbl : std_logic;
+signal rmcs3_ape : std_logic := '0';
+signal rmcs3_dpe : std_logic_vector(1 downto 0) := (others => '0');
+signal rmcs3_wce : std_logic_vector(1 downto 0) := (others => '0');
+signal rmcs3_dbl : std_logic := '0';
 signal rmcs3_ie : std_logic;
-signal rmcs3_ipck : std_logic_vector(3 downto 0);
+signal rmcs3_ipck : std_logic_vector(3 downto 0) := (others => '0');
 
 
 -- controller internals
@@ -218,7 +217,6 @@ signal wrkdb : std_logic_vector(15 downto 0);
 
 signal error_reset : std_logic := '1';
 signal rmclock : integer range 0 to 4095 := 0;
-signal rmclock_piptimer : integer range 0 to 3 := 0;
 
 signal rmcs1_rdyset : std_logic := '0';
 signal rmds_ataset : std_logic := '0';
@@ -294,8 +292,8 @@ begin
       "00000000" when others;
 
    with rh_type select noofcyl <=
-      conv_std_logic_vector(rh_noofcyl,noofcyl'length) when 1,       --        RM06
-      conv_std_logic_vector(rh_noofcyl,noofcyl'length) when 2,       --        RP2G
+      std_logic_vector(to_unsigned(rh_noofcyl,noofcyl'length)) when 1,       --        RM06
+      std_logic_vector(to_unsigned(rh_noofcyl,noofcyl'length)) when 2,       --        RP2G
       "0000000110011011" when 4,                 -- 411 = 171798               RP04/RP05
       "0000001100110111" when 5,                 -- 823 = 500384               RM05
       "0000001100101111" when 6,                 -- 815 = 340670               RP06
@@ -364,13 +362,13 @@ begin
 
 -- regular bus interface : handle register contents and dependent logic
 
-   process(nclk, reset)
+   process(nclk)
       variable v_rsec : std_logic;
       variable v_rtrk : std_logic;
       variable v_rcyl : std_logic;
       variable v_iae : std_logic;
    begin
-      if nclk = '1' and nclk'event then
+      if rising_edge(nclk) then
          if reset = '1' then
 
             br <= '0';
@@ -443,7 +441,7 @@ begin
 
 -- rmwc  17 776 702                                             -- word count
                      when "00001" =>
-                        bus_dati <= (not wcp) + 1;
+                        bus_dati <= std_logic_vector(unsigned(not wcp) + 1);
 
 -- rmba  17 776 704                                             -- bus address
                      when "00010" =>
@@ -512,7 +510,7 @@ begin
                      when "01111" =>
 --                        bus_dati <= rmhr;
                         if rh_type = 1 then                     -- for RM06
-                           bus_dati <= noofcyl - 1;
+                           bus_dati <= std_logic_vector(unsigned(noofcyl) - 1);
                         else
                            bus_dati <= rmdc;
                         end if;
@@ -749,7 +747,7 @@ begin
                   if rmla_sc = "11111" then
                      rmla_sc <= "00000";
                   else
-                     rmla_sc <= rmla_sc + "00001";
+                     rmla_sc <= std_logic_vector(unsigned(rmla_sc) + 1);
                   end if;
                end if;
 
@@ -765,7 +763,7 @@ begin
 
                if update_rmwc = '1' then
                   update_rmwc <= '0';
-                  wcp <= (not rmwc) + 1;
+                  wcp <= std_logic_vector(unsigned(not rmwc) + 1);
                end if;
 
                if rmcs2_pat = '1' and (bus_dato(15) xor bus_dato(14) xor bus_dato(13) xor bus_dato(12) xor bus_dato(11)
@@ -930,7 +928,7 @@ begin
                               else
                                  write_start <= '1';
                                  if rmcs1_fnc(0) = '1' and unsigned(wcp) >= unsigned'("0000000000000010") then
-                                    wcp <= wcp - 2;
+                                    wcp <= std_logic_vector(unsigned(wcp) - 2);
                                  end if;
                               end if;
 
@@ -938,29 +936,29 @@ begin
                               write_start <= '0';
 
                               if nxm = '0' and sdcard_error = '0' then
-                                 if rmda_sa = noofsec - 1 then
+                                 if rmda_sa = std_logic_vector(unsigned(noofsec) - 1) then
                                     rmda_sa <= (others => '0');
-                                    if rmda_ta = nooftrk - 1 then
+                                    if rmda_ta = std_logic_vector(unsigned(nooftrk) - 1) then
                                        rmda_ta <= (others => '0');
                                        if rmdc = noofcyl then
                                           rmer1_aoe <= '1';
                                        else
-                                          rmdc <= rmdc + 1;
-                                          if rmdc = noofcyl - 1 then
+                                          rmdc <= std_logic_vector(unsigned(rmdc) + 1);
+                                          if rmdc = std_logic_vector(unsigned(noofcyl) - 1) then
                                              rmds_lst <= '1';
                                           end if;
                                        end if;
                                     else
-                                       rmda_ta <= rmda_ta + 1;
+                                       rmda_ta <= std_logic_vector(unsigned(rmda_ta) + 1);
                                     end if;
                                  else
-                                    rmda_sa <= rmda_sa + 1;
+                                    rmda_sa <= std_logic_vector(unsigned(rmda_sa) + 1);
                                  end if;
 
                                  rmbae <= work_bar(21 downto 16);
                                  rmba <= work_bar(15 downto 1) & '0';
                                  if unsigned(wcp) > unsigned'("0000000100000000") then               -- check if we need to do another sector, and setup for the next round if so
-                                    wcp <= unsigned(wcp) - unsigned'("0000000100000000");
+                                    wcp <= std_logic_vector(unsigned(wcp) - unsigned'("0000000100000000"));
                                  else
                                     wcp <= (others => '0');
                                     rmcs1_go <= '0';
@@ -997,7 +995,7 @@ begin
                               else
                                  sdcard_read_start <= '1';
                                  if rmcs1_fnc(0) = '1' and unsigned(wcp) >= unsigned'("0000000000000010") then
-                                    wcp <= wcp - 2;
+                                    wcp <= std_logic_vector(unsigned(wcp) - 2);
                                  end if;
                               end if;
 
@@ -1005,29 +1003,29 @@ begin
                               sdcard_read_start <= '0';
 
                               if nxm = '0' and sdcard_error = '0' then
-                                 if rmda_sa = noofsec - 1 then
+                                 if rmda_sa = std_logic_vector(unsigned(noofsec) - 1) then
                                     rmda_sa <= (others => '0');
-                                    if rmda_ta = nooftrk - 1 then
+                                    if rmda_ta = std_logic_vector(unsigned(nooftrk) - 1) then
                                        rmda_ta <= (others => '0');
                                        if rmdc = noofcyl then
                                           rmer1_aoe <= '1';
                                        else
-                                          rmdc <= rmdc + 1;
-                                          if rmdc = noofcyl - 1 then
+                                          rmdc <= std_logic_vector(unsigned(rmdc) + 1);
+                                          if rmdc = std_logic_vector(unsigned(noofcyl) - 1) then
                                              rmds_lst <= '1';
                                           end if;
                                        end if;
                                     else
-                                       rmda_ta <= rmda_ta + 1;
+                                       rmda_ta <= std_logic_vector(unsigned(rmda_ta) + 1);
                                     end if;
                                  else
-                                    rmda_sa <= rmda_sa + 1;
+                                    rmda_sa <= std_logic_vector(unsigned(rmda_sa) + 1);
                                  end if;
 
                                  rmbae <= work_bar(21 downto 16);
                                  rmba <= work_bar(15 downto 1) & '0';
                                  if unsigned(wcp) > unsigned'("0000000100000000") then               -- check if we need to do another sector, and setup for the next round if so
-                                    wcp <= unsigned(wcp) - unsigned'("0000000100000000");
+                                    wcp <= std_logic_vector(unsigned(wcp) - unsigned'("0000000100000000"));
                                  else
                                     wcp <= (others => '0');
                                     rmcs1_go <= '0';
@@ -1171,6 +1169,9 @@ begin
                   rmmr2 <= "0" & o"11777";
 
                end if;
+            else
+               write_start <= '0';
+               sdcard_read_start <= '0';
             end if;
 
          end if;
@@ -1181,26 +1182,26 @@ begin
 
 -- 24 bits adders :-)
    ca_offset <=
-      ("000000" & rmdc(9 downto 0) & "00000000")
-      + ("0000000" & rmdc(9 downto 0) & "0000000")
-      + ("000000000" & rmdc(9 downto 0) & "00000")
-      + ("0000000000000" & rmdc(9 downto 0) & "0")
+      std_logic_vector(unsigned("000000" & rmdc(9 downto 0) & "00000000")
+      + unsigned("0000000" & rmdc(9 downto 0) & "0000000")
+      + unsigned("000000000" & rmdc(9 downto 0) & "00000")
+      + unsigned("0000000000000" & rmdc(9 downto 0) & "0"))
    when rh_type = 4                                                  -- rmdc * 418, rp04/rp05
    else
-      ("00000" & rmdc(9 downto 0) & "000000000")
-      + ("00000000" & rmdc(9 downto 0) & "000000")
-      + ("000000000" & rmdc(9 downto 0) & "00000")
+      std_logic_vector(unsigned("00000" & rmdc(9 downto 0) & "000000000")
+      + unsigned("00000000" & rmdc(9 downto 0) & "000000")
+      + unsigned("000000000" & rmdc(9 downto 0) & "00000"))
    when rh_type = 5                                                  -- rmdc * 608, rm05
    else
-      ("000000" & rmdc(9 downto 0) & "00000000")
-      + ("0000000" & rmdc(9 downto 0) & "0000000")
-      + ("000000000" & rmdc(9 downto 0) & "00000")
-      + ("0000000000000" & rmdc(9 downto 0) & "0")
+      std_logic_vector(unsigned("000000" & rmdc(9 downto 0) & "00000000")
+      + unsigned("0000000" & rmdc(9 downto 0) & "0000000")
+      + unsigned("000000000" & rmdc(9 downto 0) & "00000")
+      + unsigned("0000000000000" & rmdc(9 downto 0) & "0"))
    when rh_type = 6                                                  -- rmdc * 418, rp06
    else
-      ("0000" & rmdc(9 downto 0) & "0000000000")
-      + ("00000" & rmdc(9 downto 0) & "000000000")
-      + ("00000000" & rmdc(9 downto 0) & "000000")
+      std_logic_vector(unsigned("0000" & rmdc(9 downto 0) & "0000000000")
+      + unsigned("00000" & rmdc(9 downto 0) & "000000000")
+      + unsigned("00000000" & rmdc(9 downto 0) & "000000"))
    when rh_type = 7                                                  -- rmdc * 1600, rp07
    else "000000000000000000000000";
 
@@ -1211,38 +1212,38 @@ begin
       rmdc(11 downto 0) & rmda_ta(5 downto 0) & rmda_sa(5 downto 0)
    when rh_type = 2                                                  -- 4096*dc + 64*ta + sa : rp2g
    else
-      unsigned(ca_offset)
+      std_logic_vector(unsigned(ca_offset)
       + unsigned("000000000000000" & rmda_ta(4 downto 0) & "0000")
       + unsigned("00000000000000000" & rmda_ta(4 downto 0) & "00")
       + unsigned("000000000000000000" & rmda_ta(4 downto 0) & "0")
-      + unsigned("0000000000000000000" & rmda_sa(4 downto 0))
+      + unsigned("0000000000000000000" & rmda_sa(4 downto 0)))
    when rh_type = 4                                                  -- 418*dc + 22*ta + sa : rp04/rp05
    else
-      unsigned(ca_offset)
+      std_logic_vector(unsigned(ca_offset)
       + unsigned("00000000000000" & rmda_ta(4 downto 0) & "00000")
-      + unsigned("0000000000000000000" & rmda_sa(4 downto 0))
+      + unsigned("0000000000000000000" & rmda_sa(4 downto 0)))
    when rh_type = 5                                                  -- 608*dc + 32*ta + sa : rm05
    else
-      unsigned(ca_offset)
+      std_logic_vector(unsigned(ca_offset)
       + unsigned("000000000000000" & rmda_ta(4 downto 0) & "0000")
       + unsigned("00000000000000000" & rmda_ta(4 downto 0) & "00")
       + unsigned("000000000000000000" & rmda_ta(4 downto 0) & "0")
-      + unsigned("0000000000000000000" & rmda_sa(4 downto 0))
+      + unsigned("0000000000000000000" & rmda_sa(4 downto 0)))
    when rh_type = 6                                                  -- 418*dc + 22*ta + sa : rp06
    else
-      unsigned(ca_offset)
+      std_logic_vector(unsigned(ca_offset)
       + unsigned("00000000000000" & rmda_ta(4 downto 0) & "00000")
       + unsigned("000000000000000" & rmda_ta(4 downto 0) & "0000")
       + unsigned("000000000000000000" & rmda_ta(4 downto 0) & "0")
-      + unsigned("000000000000000000" & rmda_sa(5 downto 0))
+      + unsigned("000000000000000000" & rmda_sa(5 downto 0)))
    when rh_type = 7                                                  -- 1600*dc + 50*ta + sa : rp07
    else "000000000000000000000000";
 
 -- busmaster
 
-   process(clk, reset)
+   process(clk)
    begin
-      if clk = '1' and clk'event then
+      if rising_edge(clk) then
          if reset = '1' then
             busmaster_state <= busmaster_idle;
             npr <= '0';
@@ -1268,7 +1269,7 @@ begin
                         if npg = '1' then
                            busmaster_state <= busmaster_write1;
                            if rmcs1_fnc = "11001" then                        -- write header/data
-                              work_bar <= (rmbae & rmba(15 downto 1)) + 2;
+                              work_bar <= std_logic_vector(unsigned(rmbae & rmba(15 downto 1)) + 2);
                            else
                               work_bar <= rmbae & rmba(15 downto 1);
                            end if;
@@ -1312,8 +1313,16 @@ begin
                         bus_master_dato <= rmdc;
                         bus_master_control_dato <= '1';
                      end if;
-                     work_bar <= work_bar + 1;
+                     work_bar <= std_logic_vector(unsigned(work_bar) + 1);
                      busmaster_state <= busmaster_readh2;
+                     if bus_master_nxm = '1' and have_rh70 = 0 then
+                        nxm <= '1';
+                        busmaster_state <= busmaster_read_done;
+                     end if;
+                     if rh70_bus_master_nxm = '1' and have_rh70 = 1 then
+                        nxm <= '1';
+                        busmaster_state <= busmaster_read_done;
+                     end if;
 
 
                   when busmaster_readh2 =>
@@ -1326,8 +1335,16 @@ begin
                         bus_master_dato <= rmda_ta & rmda_sa;
                         bus_master_control_dato <= '1';
                      end if;
-                     work_bar <= work_bar + 1;
+                     work_bar <= std_logic_vector(unsigned(work_bar) + 1);
                      busmaster_state <= busmaster_read1;
+                     if bus_master_nxm = '1' and have_rh70 = 0 then
+                        nxm <= '1';
+                        busmaster_state <= busmaster_read_done;
+                     end if;
+                     if rh70_bus_master_nxm = '1' and have_rh70 = 1 then
+                        nxm <= '1';
+                        busmaster_state <= busmaster_read_done;
+                     end if;
 
 
                   when busmaster_read1 =>
@@ -1346,9 +1363,9 @@ begin
 
                   when busmaster_read =>
                      if sectorcounter /= "000000000" then
-                        work_bar <= work_bar + 1;
+                        work_bar <= std_logic_vector(unsigned(work_bar) + 1);
                         sdcard_xfer_addr <= (sdcard_xfer_addr + 1) mod 256;
-                        sectorcounter <= sectorcounter - 1;
+                        sectorcounter <= std_logic_vector(unsigned(sectorcounter) - 1);
 
                         if have_rh70 = 1 then
                            rh70_bus_master_control_dati <= '0';
@@ -1409,7 +1426,7 @@ begin
                            bus_master_addr <= work_bar(17 downto 1) & '0';
                            bus_master_control_dati <= '1';
                         end if;
-                        work_bar <= work_bar + 1;
+                        work_bar <= std_logic_vector(unsigned(work_bar) + 1);
                         busmaster_state <= busmaster_write;
                      else
                         busmaster_state <= busmaster_writen;
@@ -1417,7 +1434,7 @@ begin
 
 
                   when busmaster_write =>
-                     sectorcounter <= sectorcounter - 1;
+                     sectorcounter <= std_logic_vector(unsigned(sectorcounter) - 1);
                      if sectorcounter /= "000000000" then
                         if have_rh70 = 1 then
                            sdcard_xfer_in <= rh70_bus_master_dati;
@@ -1428,7 +1445,7 @@ begin
                         sdcard_xfer_addr <= (sdcard_xfer_addr + 1) mod 256;
 
                         if sectorcounter /= "000000001" then
-                           work_bar <= work_bar + 1;
+                           work_bar <= std_logic_vector(unsigned(work_bar) + 1);
                            if have_rh70 = 1 then
                               rh70_bus_master_addr <= work_bar & '0';
                               rh70_bus_master_control_dati <= '1';
@@ -1449,6 +1466,19 @@ begin
                         else
                            bus_master_control_dati <= '0';
                         end if;
+                     end if;
+
+                     if bus_master_nxm = '1' and have_rh70 = 0 then
+                        nxm <= '1';
+                        npr <= '0';
+                        bus_master_control_dati <= '0';
+                        busmaster_state <= busmaster_write_done;
+                     end if;
+                     if rh70_bus_master_nxm = '1' and have_rh70 = 1 then
+                        nxm <= '1';
+                        npr <= '0';
+                        rh70_bus_master_control_dati <= '0';
+                        busmaster_state <= busmaster_write_done;
                      end if;
 
 
@@ -1483,6 +1513,17 @@ begin
 
                end case;
 
+            else
+               npr <= '0';
+               busmaster_state <= busmaster_idle;
+               sdcard_read_ack <= '0';
+               sdcard_write_start <= '0';
+               sdcard_write_ack <= '0';
+               sdcard_xfer_write <= '0';
+               bus_master_control_dati <= '0';
+               bus_master_control_dato <= '0';
+               rh70_bus_master_control_dati <= '0';
+               rh70_bus_master_control_dato <= '0';
             end if;
 
          end if;

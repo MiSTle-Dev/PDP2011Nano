@@ -83,14 +83,13 @@ u'(x"74"),u'(x"66"),u'(x"6f"),u'(x"20"),u'(x"6b"),u'(x"0d"),u'(x"00"),u'(x"0a"),
 u'(x"0a"),u'(x"6f"),u'(x"74"),u'(x"66"),u'(x"6f"),u'(x"20"),u'(x"70"),u'(x"0d"),u'(x"00"),u'(x"0a"),u'(x"6f"),u'(x"74"),u'(x"20"),u'(x"6f"),u'(x"64"),u'(x"76"),
 u'(x"0a"),u'(x"00"),u'(x"00"),u'(x"00"),u'(x"00"),u'(x"00"),u'(x"00"),u'(x"00"),u'(x"00"),u'(x"00"),u'(x"00"),u'(x"00"),u'(x"00"),u'(x"00"),u'(x"00"),u'(x"00") 
 );
-
 begin
    base_addr_match <= '1' when base_addr(17 downto 9) = bus_addr(17 downto 9) and have_m9312h_pdp2011 = 1 else '0';
    bus_addr_match <= base_addr_match;
 
    process(clk, base_addr_match)
    begin
-      if clk = '1' and clk'event then
+      if rising_edge(clk) then
          bus_dati(7 downto 0) <= meme(conv_integer(bus_addr(8 downto 1)));
          bus_dati(15 downto 8) <= memo(conv_integer(bus_addr(8 downto 1)));
       end if;

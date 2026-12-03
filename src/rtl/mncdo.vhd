@@ -91,9 +91,9 @@ begin
    d <= dodata;
    ie <= docsr_ie;
 
-   process(clk, base_addr_match, reset, have_mncdo)
+   process(clk)
    begin
-      if clk = '1' and clk'event then
+      if rising_edge(clk) then
 
          reply1 <= reply;
          reply2 <= reply1;

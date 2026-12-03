@@ -33,9 +33,11 @@ end sd_sector_port;
 
 architecture rtl of sd_sector_port is
 
-   type buffer_type is array(0 to 255) of std_logic_vector(15 downto 0);
-   signal rbuf : buffer_type;
-   signal wbuf : buffer_type;
+   type byte_buffer_type is array(0 to 255) of std_logic_vector(7 downto 0);
+   type word_buffer_type is array(0 to 255) of std_logic_vector(15 downto 0);
+   signal rbuf_low, rbuf_high : byte_buffer_type;
+   signal wbuf : word_buffer_type;
+   signal wbuf_q : std_logic_vector(15 downto 0);
 
    type port_state_t is (ST_IDLE, ST_REQ, ST_XFER, ST_DONE);
    signal st : port_state_t := ST_IDLE;
@@ -62,8 +64,8 @@ begin
    sd_req.rstart <= request_sd and not is_write;
    sd_req.wstart <= request_sd and is_write;
    sd_req.sector <= sector_r;
-   sd_req.wbyte  <= wbuf(wbyte_idx)(7 downto 0) when sd_rsp.outaddr(0) = '0' else
-                    wbuf(wbyte_idx)(15 downto 8);
+   sd_req.wbyte  <= wbuf_q(7 downto 0) when sd_rsp.outaddr(0) = '0' else
+                    wbuf_q(15 downto 8);
 
    sdcard_idle <= '1' when st = ST_IDLE and enable = 1 and reset = '0' and
                            ready_cpu = '1' and grant_cpu = '0' else '0';
@@ -85,7 +87,12 @@ begin
          request_meta <= '1' when st = ST_REQ else '0';
          request_sd <= request_meta;
          grant_prev <= sd_rsp.grant;
-         if sd_rsp.grant = '1' and grant_prev = '0' then
+         -- clear the previous transfer's completion before the controller can
+         -- see the new grant, otherwise the stale flag ends the transfer early
+         if request_sd = '1' and sd_rsp.grant = '0' then
+            complete_sd <= '0';
+            error_sd <= '0';
+         elsif sd_rsp.grant = '1' and grant_prev = '0' then
             complete_sd <= '0';
             error_sd <= '0';
          elsif sd_rsp.done = '1' or (grant_prev = '1' and sd_rsp.grant = '0') then
@@ -95,11 +102,15 @@ begin
 
          if sd_rsp.grant = '1' and sd_rsp.outen = '1' then
             if sd_rsp.outaddr(0) = '0' then
-               rbuf(wbyte_idx)(7 downto 0) <= sd_rsp.outbyte;
+               rbuf_low(wbyte_idx) <= sd_rsp.outbyte;
             else
-               rbuf(wbyte_idx)(15 downto 8) <= sd_rsp.outbyte;
+               rbuf_high(wbyte_idx) <= sd_rsp.outbyte;
             end if;
          end if;
+
+         -- sd_rw advances outaddr at least two sd_clk edges before consuming
+         -- the next byte. Read the word synchronously to infer block RAM.
+         wbuf_q <= wbuf(wbyte_idx);
       end if;
    end process;
 
@@ -116,7 +127,7 @@ begin
          error_cpu <= error_meta;
 
          -- registered read, one controller_clk latency as in the original sdspi.vhd
-         sdcard_xfer_out <= rbuf(sdcard_xfer_addr);
+         sdcard_xfer_out <= rbuf_high(sdcard_xfer_addr) & rbuf_low(sdcard_xfer_addr);
 
          if sdcard_xfer_write = '1' then
             wbuf(sdcard_xfer_addr) <= sdcard_xfer_in;

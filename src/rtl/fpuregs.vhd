@@ -77,7 +77,7 @@ begin
 
    process(clk, we, w_loc, d, fpmode)
    begin
-      if clk = '1' and clk'event then
+      if rising_edge(clk) then
          if we = '1' and w_loc(2 downto 1) /= "11" then
             if fpmode = '1' then
                fpreg1(conv_integer(w_loc)) <= d(63 downto 48);
@@ -92,7 +92,7 @@ begin
       end if;
    end process;
 
-   process(r_loc, fpreg1, fpreg2, fpreg3, fpreg4, fpmode)
+   process(all)
    begin
       if r_loc(2 downto 1) /= "11" then
          if fpmode = '1' then

@@ -19,6 +19,9 @@ use IEEE.STD_LOGIC_ARITH.ALL;
 use IEEE.STD_LOGIC_UNSIGNED.ALL;
 use work.sd_bus_pkg.all;
 
+use work.pdp2011.boot_pdp2011;
+use work.pdp2011.boot_odt;
+
 entity top is
    generic(
       ttype : boolean := false; -- false for VT100/105, true for VT52 terminal
@@ -37,6 +40,7 @@ entity top is
 		-- PDP settings
       modelcode      : in integer range 0 to 255;
 		serial_console : in std_logic;
+      system_bootrom : in std_logic;
       have_rk        : in integer range 0 to 1;
       have_rl        : in integer range 0 to 1;
       have_rh        : in integer range 0 to 1;
@@ -117,6 +121,7 @@ entity top is
 
    architecture implementation of top is
 
+signal bootrom_sel : integer range 0 to 3;
 signal cpuclk : std_logic;
 signal cpureset : std_logic := '1';
 
@@ -187,13 +192,31 @@ signal cons_map18 : std_logic;
 signal cons_map22 : std_logic;
 
 signal cons_reset : std_logic;
+signal ext_reset_s1 : std_logic := '1';
+signal ext_reset_s2 : std_logic := '1';
 signal mmu_ready : std_logic;
 
 begin
 
+   bootrom_sel <= boot_odt when system_bootrom = '1' else boot_pdp2011;
+
+   ext_reset_sync : process(clk_100)
+   begin
+      if rising_edge(clk_100) then
+         if reset = '1' then
+            ext_reset_s1 <= '1';
+            ext_reset_s2 <= '1';
+         else
+            ext_reset_s1 <= cons_reset;
+            ext_reset_s2 <= ext_reset_s1;
+         end if;
+      end if;
+   end process;
+
    pdp11: entity work.unibus
    port map(
       modelcode => modelcode,  -- 24,45,70,94...
+      bootrom => bootrom_sel,
       lookup_clk => clk_50,
       sdcard_clk => clk_25,
       mmu_ready => mmu_ready,
@@ -327,7 +350,7 @@ begin
       dram_clk => dram_clk,
 
       reset => reset,
-      ext_reset => cons_reset,
+      ext_reset => ext_reset_s2,
       cpureset => cpureset,
       cpuclk => cpuclk,
       c0 => clk_100
@@ -410,6 +433,7 @@ begin
       have_act => have_act,     --Screen activity
 
       cpuclk => cpuclk,
+      lookup_clk => clk_50,
       clk50mhz => clk_50,
       reset => vtreset 
    );

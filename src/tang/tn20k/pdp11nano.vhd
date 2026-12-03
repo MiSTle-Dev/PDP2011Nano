@@ -75,6 +75,10 @@ signal spi_io_ss      : std_logic;
 signal spi_io_clk     : std_logic;
 attribute syn_keep    : integer;
 attribute syn_keep of spi_io_clk : signal is 1;
+attribute syn_keep of clk_pixel : signal is 1;
+attribute syn_keep of clk_pixel_x2 : signal is 1;
+attribute syn_keep of clk_pixel_x4 : signal is 1;
+attribute syn_keep of clk_pixel_x5 : signal is 1;
 signal spi_io_dout    : std_logic;
 signal int_out_n      : std_logic;
 signal mcu_data_out   : std_logic_vector(7 downto 0);
@@ -122,9 +126,8 @@ signal tc_sddebug : std_logic_vector(3 downto 0);
 signal leds           : std_logic_vector(5 downto 0);
 signal sys_reset       : std_logic := '0';
 signal cpu_reset : std_logic;
-constant powerup_reset_cycles : positive := 2 * 25200000;
-signal powerup_reset_count : natural range 0 to powerup_reset_cycles := 0;
-signal powerup_reset : std_logic := '1';
+signal cpu_reset_s1 : std_logic := '1';
+signal cpu_reset_s2 : std_logic := '1';
 signal spi_ext          : std_logic := '0';
 signal vsd_sel_rk : std_logic := '0';
 signal vsd_sel_rl : std_logic := '0';
@@ -152,6 +155,7 @@ signal rh_type    : integer range 1 to 7;
 signal system_rh_type : std_logic_vector(2 downto 0);
 signal uart_rx_int : std_logic;
 signal system_console : std_logic;
+signal system_bootrom : std_logic;
 
 component CLKDIV
     generic (
@@ -166,7 +170,18 @@ component CLKDIV
     );
 end component;
 
+COMPONENT GSR 
+    PORT (
+         GSRI : in std_logic
+    );
+end COMPONENT;
+
 begin
+
+GSR_inst: GSR
+    port map (
+        GSRI => '1'
+    );
 
   bl616_mon_tx <= uart_rx; -- fpga companion console debug output
 
@@ -309,6 +324,7 @@ module_inst: entity work.sysctrl
   system_color         => color,
   system_rh_type       => system_rh_type,
   system_console       => system_console,
+  system_bootrom       => system_bootrom,
 
   -- port io (used to expose rs232)
   port_status         => (others=>'0'),
@@ -445,23 +461,18 @@ begin
     end loop;
 end process;
 
-powerup_reset_delay : process(clk_pixel, pll_lock)
+sys_reset <= system_reset(1) or system_reset(0) or not pll_lock;
+
+cpu_reset_sync : process(all)
 begin
     if pll_lock = '0' then
-        powerup_reset_count <= 0;
-        powerup_reset <= '1';
-    elsif rising_edge(clk_pixel) then
-        if powerup_reset_count < powerup_reset_cycles then
-            powerup_reset_count <= powerup_reset_count + 1;
-            if powerup_reset_count = powerup_reset_cycles - 1 then
-                powerup_reset <= '0';
-            end if;
-        end if;
+        cpu_reset_s1 <= '1';
+        cpu_reset_s2 <= '1';
+    elsif rising_edge(clk_pixel_x4) then
+        cpu_reset_s1 <= sys_reset;
+        cpu_reset_s2 <= cpu_reset_s1;
     end if;
 end process;
-
-sys_reset <= system_reset(1) or system_reset(0) or not pll_lock;
-cpu_reset <= sys_reset or powerup_reset;
 
 process (clk_pixel)
 begin
@@ -522,13 +533,14 @@ pdp11_inst: entity work.top
     sdram_data_width => 32
   )
   port map (
-    clk_50         => clk_pixel_x2,-- 50.4 MHz
-    clk_100        => clk_pixel_x4,-- 100.8 Mhz
-    clk_25         => clk_pixel,   -- 25.2 Mhz
-    reset          => cpu_reset,
+    clk_50         => clk_pixel_x2,-- 50 MHz
+    clk_100        => clk_pixel_x4,-- 100 Mhz
+    clk_25         => clk_pixel,   -- 25 Mhz
+    reset          => cpu_reset_s2,
     vtreset        => not pll_lock,
     modelcode      => modelcode,
     serial_console => system_console,
+    system_bootrom => system_bootrom,
     have_rk        => have_rk,
     have_rl        => have_rl,
     have_rh        => have_rh,

@@ -117,10 +117,10 @@ begin
 -- also, the B7_WwMD says that 'the EVENT terminal is not used or required by any MINC routines', and 'a pulse of several microseconds duration'
    event <= icsr_done;
 
-   process(clk, base_addr_match, reset, have_mncdi)
+   process(clk)
       variable v_strobe : std_logic;
    begin
-      if clk = '1' and clk'event then
+      if rising_edge(clk) then
 
          if reset = '1' then
             if have_mncdi = 1 then

@@ -161,9 +161,9 @@ begin
 
    kwcsr <= kwcsr_st2flag & kwcsr_stintenable & kwcsr_st2goenable & kwcsr_for & kwcsr_disintosc & kwcsr_st1flag &"00" & kwcsr_ovfflag & kwcsr_ovfintenable & kwcsr_rate & kwcsr_mode & kwcsr_go;
 
-   process(clk, base_addr_match, reset, have_mnckw)
+   process(clk)
    begin
-      if clk = '1' and clk'event then
+      if rising_edge(clk) then
          if reset = '1' then
             if have_mnckw = 1 then
                interrupt_trigger1 <= '0';
@@ -423,10 +423,10 @@ begin
       end if;
    end process;
 
-   process(clk50mhz, reset)
+   process(clk50mhz)
       variable pulse1mhz, pulse, count_pulse: std_logic;
    begin
-      if clk50mhz = '1' and clk50mhz'event then
+      if rising_edge(clk50mhz) then
          pulse := '0';
          count_pulse := '0';
 

@@ -241,9 +241,9 @@ begin
    tx <= '0' when have_kl11_tx_brk = 1 and tx_brk = '1'
       else xmit_tx;
 
-   process(clk, base_addr_match, reset, have_kl11, recv_copy)
+   process(clk)
    begin
-      if clk = '1' and clk'event then
+      if rising_edge(clk) then
          if reset = '1' then
             if have_kl11 = 1 then
                rx_trigger <= '0';
@@ -460,9 +460,9 @@ begin
       end if;
    end process;
 
-   process(clk50mhz, reset, rx, rx_done, rx_copied)
+   process(clk50mhz)
    begin
-      if clk50mhz = '1' and clk50mhz'event then
+      if rising_edge(clk50mhz) then
          if reset = '1' then
             if have_kl11 = 1 then
                cdc <= 0;

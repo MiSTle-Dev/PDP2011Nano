@@ -70,9 +70,9 @@ begin
    da_dac2 <= aadac2;
    da_dac3 <= aadac3;
 
-   process(clk, base_addr_match, reset, have_mncaa)
+   process(clk)
    begin
-      if clk = '1' and clk'event then
+      if rising_edge(clk) then
 
          if have_mncaa = 1 then
             if reset = '1' then

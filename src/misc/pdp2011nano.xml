@@ -80,13 +80,16 @@
 	<listentry label="Virtual VT1" value="0"/>
 	<listentry label="Serial 19200 baud" value="1"/>
       </list>
+      <list label="Boot rom:" id="$" default="0">
+	<listentry label="PDP2011" value="0"/>
+	<listentry label="ODT" value="1"/>
+      </list>
     <button label="Reset" action="reset_hide"/>
     </menu>
     <menu label="Storage">
       <fileselector label="Mount RK:" ext="dsk" index="0"/>
       <fileselector label="Mount RL:" ext="dsk" index="1"/>
       <fileselector label="Mount RH: RM/RP" ext="dsk" index="2"/>
-      <fileselector label="Mount TU:" ext="tap" index="3"/>
       <list label="RH Type:" id=")" default="6">
 	<listentry label="RM06" value="1"/>
 	<listentry label="RP2G" value="2"/>

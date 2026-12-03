@@ -819,9 +819,9 @@ begin
 
    pcsr0_intr <= '1' when pcsr0_seri = '1' or pcsr0_pcei = '1' or pcsr0_rxi = '1' or pcsr0_txi = '1' or pcsr0_dni = '1' or pcsr0_rcbi = '1' or pcsr0_usci = '1' else '0';
 
-   process(nclk, reset)
+   process(nclk)
    begin
-      if nclk = '1' and nclk'event then
+      if rising_edge(nclk) then
          if reset = '1' then
 
             br <= '0';

@@ -286,9 +286,9 @@ begin
 
 -- regular bus interface : handle register contents and dependent logic
 
-   process(nclk, reset)
+   process(nclk)
    begin
-      if nclk = '1' and nclk'event then
+      if rising_edge(nclk) then
          if reset = '1' then
 
             br <= '0';
@@ -926,9 +926,9 @@ begin
 
 -- busmaster
 
-   process(clk, reset)
+   process(clk)
    begin
-      if clk = '1' and clk'event then
+      if rising_edge(clk) then
          if reset = '1' then
             busmaster_state <= busmaster_idle;
             npr <= '0';

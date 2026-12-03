@@ -59,6 +59,7 @@ entity vt is
 
 -- clock & reset
       cpuclk : in std_logic;                                         -- cpuclk : should be around 10MHz, give or take a few
+      lookup_clk : in std_logic;                                     -- lookup_clk : mmu lookup clock
       clk50mhz : in std_logic;                                       -- clk50mhz : used for vga signal timing
       reset : in std_logic                                           -- reset
    );
@@ -310,7 +311,7 @@ begin
       psw => cpu_psw,
       id => cpu_id,
       reset => cpu_init,
-      lookup_clk => clk50mhz,
+      lookup_clk => lookup_clk,
       clk => nclk
    );
 
