@@ -75,6 +75,10 @@ signal spi_io_ss      : std_logic;
 signal spi_io_clk     : std_logic;
 attribute syn_keep    : integer;
 attribute syn_keep of spi_io_clk : signal is 1;
+attribute syn_keep of clk_pixel : signal is 1;
+attribute syn_keep of clk_pixel_x2 : signal is 1;
+attribute syn_keep of clk_pixel_x4 : signal is 1;
+attribute syn_keep of clk_pixel_x5 : signal is 1;
 signal spi_io_dout    : std_logic;
 signal int_out_n      : std_logic;
 signal mcu_data_out   : std_logic_vector(7 downto 0);
@@ -463,21 +467,6 @@ begin
     end loop;
 end process;
 
-powerup_reset_delay : process(all)
-begin
-    if pll_lock = '0' then
-        powerup_reset_count <= 0;
-        powerup_reset <= '1';
-    elsif rising_edge(clk_pixel) then
-        if powerup_reset_count < powerup_reset_cycles then
-            powerup_reset_count <= powerup_reset_count + 1;
-            if powerup_reset_count = powerup_reset_cycles - 1 then
-                powerup_reset <= '0';
-            end if;
-        end if;
-    end if;
-end process;
-
 sys_reset <= system_reset(1) or system_reset(0) or not pll_lock;
 
 cpu_reset_sync : process(all)
@@ -485,13 +474,9 @@ begin
     if pll_lock = '0' then
         cpu_reset_s1 <= '1';
         cpu_reset_s2 <= '1';
-        cpu_powerup_s1 <= '1';
-        cpu_powerup_s2 <= '1';
     elsif rising_edge(clk_pixel_x4) then
         cpu_reset_s1 <= sys_reset;
         cpu_reset_s2 <= cpu_reset_s1;
-        cpu_powerup_s1 <= powerup_reset;
-        cpu_powerup_s2 <= cpu_powerup_s1;
     end if;
 end process;
 
@@ -554,11 +539,10 @@ pdp11_inst: entity work.top
     sdram_data_width => 32
   )
   port map (
-    clk_50         => clk_pixel_x2,-- 50.4 MHz
-    clk_100        => clk_pixel_x4,-- 100.8 Mhz
-    clk_25         => clk_pixel,   -- 25.2 Mhz
+    clk_50         => clk_pixel_x2,-- 50 MHz
+    clk_100        => clk_pixel_x4,-- 100 Mhz
+    clk_25         => clk_pixel,   -- 25 Mhz
     reset          => cpu_reset_s2,
-    powerup_reset  => cpu_powerup_s2,
     vtreset        => not pll_lock,
     modelcode      => modelcode,
     serial_console => system_console,

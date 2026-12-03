@@ -35,8 +35,6 @@ entity top is
 
 		--reset
 		reset          : in std_logic;
-      -- CPU-only power-up reset: holds the CPU in reset without stopping the SDRAM controller/cpuclk
-      powerup_reset  : in std_logic := '0';
       vtreset        : in std_logic;
 
 		-- PDP settings
@@ -209,7 +207,7 @@ begin
             ext_reset_s1 <= '1';
             ext_reset_s2 <= '1';
          else
-            ext_reset_s1 <= cons_reset or powerup_reset;
+            ext_reset_s1 <= cons_reset;
             ext_reset_s2 <= ext_reset_s1;
          end if;
       end if;
@@ -219,7 +217,7 @@ begin
    port map(
       modelcode => modelcode,  -- 24,45,70,94...
       bootrom => bootrom_sel,
-      lookup_clk => clk_100,
+      lookup_clk => clk_50,
       sdcard_clk => clk_25,
       mmu_ready => mmu_ready,
 
@@ -355,8 +353,7 @@ begin
       ext_reset => ext_reset_s2,
       cpureset => cpureset,
       cpuclk => cpuclk,
-      c0 => clk_100,
-      clk_25 => clk_25
+      c0 => clk_100
    );
 
    panel: entity work.paneldriver port map(

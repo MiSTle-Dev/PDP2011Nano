@@ -87,7 +87,12 @@ begin
          request_meta <= '1' when st = ST_REQ else '0';
          request_sd <= request_meta;
          grant_prev <= sd_rsp.grant;
-         if sd_rsp.grant = '1' and grant_prev = '0' then
+         -- clear the previous transfer's completion before the controller can
+         -- see the new grant, otherwise the stale flag ends the transfer early
+         if request_sd = '1' and sd_rsp.grant = '0' then
+            complete_sd <= '0';
+            error_sd <= '0';
+         elsif sd_rsp.grant = '1' and grant_prev = '0' then
             complete_sd <= '0';
             error_sd <= '0';
          elsif sd_rsp.done = '1' or (grant_prev = '1' and sd_rsp.grant = '0') then
