@@ -2,13 +2,14 @@
 
 The [**PDP-11**](https://en.wikipedia.org/wiki/PDP-11) is Digital Equipment Corporation's 16-bit minicomputer, launched in 1970. It is one of the most influential minicomputers ever built; early Unix and the C language were developed on it.
 
-PDP2011Nano is a PDP-11 FPGA core for Tang and MiSTle boards, derived from the [pdp2011](https://pdp2011.sytse.net) core. It adds features such as TN20k 32-bit DRAM support, a pipelined MMU, modified disk controllers and sdcard interface apart from a hardwired [VT52](https://en.wikipedia.org/wiki/VT52) terminal console, which saves resources so the core fits on a Nano 20k FPGA board.
+PDP2011Nano is a PDP-11 FPGA core for Tang and MiSTle boards, derived from the [pdp2011](https://pdp2011.sytse.net) core. It adds features such as TN20k 32-bit DRAM support, modified disk controllers and sdcard interface apart from a hardwired [VT52](https://en.wikipedia.org/wiki/VT52) terminal console, which saves resources so the core fits on a Nano 20k FPGA board.
 
 | Board      | FPGA       |Note|
 | ---        |        -   |-|
 | [Tang Nano 20k](https://wiki.sipeed.com/nano20k)     | [GW2AR](https://www.gowinsemi.com/en/product/detail/38/)  ||
 | [Tang Primer 25K](https://wiki.sipeed.com/hardware/en/tang/tang-primer-25k/primer-25k.html) | [GW5A-25](https://www.gowinsemi.com/en/product/detail/60/) | |
 | [MiSTle-25k](https://github.com/MiSTle-Dev/Boards/tree/main/mistle_gw3a_20) |[GW5A-25](https://www.gowinsemi.com/en/product/detail/60/)||
+| [MiSTle-20k](https://wiki.sipeed.com/nano20k)     | [GW2AR](https://www.gowinsemi.com/en/product/detail/38/)  ||
 
 This project relies on an MPU connected to the FPGA (onboard BL616 or an external one). See the [MiSTle-Dev wiki](https://github.com/MiSTle-Dev/.github/wiki) for details.  
 
@@ -37,7 +38,6 @@ The original pdp2011 VHDL code is copyright © 2008–2025 [Sytse van Slooten](h
 
 ## feature candidates
 
-* OSD selection of alternative boot ROM
 * Magnetic tape
 * Paper tape
 * TN20k support for the [MINC Modular Instrument Computer](https://en.wikipedia.org/wiki/MINC-11?action=edit&redlink=1)
