@@ -31,12 +31,6 @@ The original pdp2011 VHDL code is copyright © 2008–2025 [Sytse van Slooten](h
 
 * Because of FPGA resource limits there is support for VT52 terminal only. VT100/105 terminal is not available
 
-## status progress
-
-* Disk boot from RK, RL and RH controller  
-* So far no checks with a diagnostic program like xxdp done  
-* many modifications had been needed to fit TN20k  
-
 ## feature candidates
 
 * Paper tape
