@@ -77,11 +77,12 @@ component unibus is
       rh_type : in integer range 1 to 7 := 6;                        -- 1:RM06; 2:RP2G; 3:-;4:RP04/RP05; 5:RM05; 6:RP06; 7:RP07
       rh_noofcyl : in integer range 128 to 8192 := 1024;             -- for RM06 and RP2G: how many cylinders are available
 
--- tc controller
-      have_tc : in integer range 0 to 1 := 0;                        -- enable conditional compilation
-      tc_sdcard_req : out sd_req_t;
-      tc_sdcard_rsp : in sd_rsp_t := SD_RSP_IDLE;
-      tc_sdcard_debug : out std_logic_vector(3 downto 0);            -- debug/blinkenlights
+-- tm03 massbus tape formatter, with a TE16 drive.
+-- It attaches to the bus through an RH11 controller
+      have_tm : in integer range 0 to 1 := 0;                        -- enable conditional compilation
+      tm_sdcard_req : out sd_req_t;
+      tm_sdcard_rsp : in sd_rsp_t := SD_RSP_IDLE;
+      tm_sdcard_debug : out std_logic_vector(3 downto 0);            -- debug/blinkenlights
 
 -- xu esp32/enc424j600 controller interface
       have_xu : in integer range 0 to 4 := have_xu_none;             -- enable conditional compilation

@@ -76,6 +76,7 @@
         <File path="rtl/pdp2011.vhd" type="file.vhdl" enable="1"/>
         <File path="rtl/ps2.vhd" type="file.vhdl" enable="1"/>
         <File path="rtl/rh11.vhd" type="file.vhdl" enable="1"/>
+        <File path="rtl/tm03.vhd" type="file.vhdl" enable="1"/>
         <File path="rtl/rk11.vhd" type="file.vhdl" enable="1"/>
         <File path="rtl/rl11.vhd" type="file.vhdl" enable="1"/>
         <File path="rtl/sdram.vhd" type="file.vhdl" enable="1"/>

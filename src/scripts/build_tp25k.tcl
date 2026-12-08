@@ -75,6 +75,7 @@ add_file rtl/panelos.vhd
 add_file rtl/pdp2011.vhd
 add_file rtl/ps2.vhd
 add_file rtl/rh11.vhd
+add_file rtl/tm03.vhd
 add_file rtl/rk11.vhd
 add_file rtl/rl11.vhd
 add_file rtl/sdram.vhd

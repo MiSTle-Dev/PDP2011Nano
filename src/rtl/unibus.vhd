@@ -66,10 +66,10 @@ entity unibus is
       rh_noofcyl : in integer range 128 to 8192 := 1024;             -- for RM06 and RP2G: how many cylinders are available
 
    -- tc controller
-      have_tc : in integer range 0 to 1 := 0;
-      tc_sdcard_req : out sd_req_t;
-      tc_sdcard_rsp : in sd_rsp_t;
-      tc_sdcard_debug : out std_logic_vector(3 downto 0);
+      have_tm : in integer range 0 to 1 := 0;
+      tm_sdcard_req : out sd_req_t;
+      tm_sdcard_rsp : in sd_rsp_t;
+      tm_sdcard_debug : out std_logic_vector(3 downto 0);
 
 -- xu esp32/enc424j600 controller interface
       have_xu : in integer range 0 to 4 := have_xu_none;             -- enable conditional compilation
@@ -394,6 +394,7 @@ type npr_states is (
    npr_rl0,
    npr_rk0,
    npr_rh0,
+   npr_tm0,
    npr_xu0
 );
 signal npr_state : npr_states := npr_idle;
@@ -409,6 +410,7 @@ type br5_states is (
    br5_rh0,
    br5_xu0,
    br5_rl0,
+   br5_tm0,
    br5_rk0,
    br5_dr11c0,
    br5_idle
@@ -538,6 +540,18 @@ signal rh70_bus_master_dato : std_logic_vector(15 downto 0);
 signal rh70_bus_master_control_dati : std_logic;
 signal rh70_bus_master_control_dato : std_logic;
 signal rh70_bus_master_nxm : std_logic;
+
+signal tc0_bg : std_logic;
+signal tc0_br : std_logic;
+signal tc0_ivec : std_logic_vector(8 downto 0);
+signal tc0_addr_match : std_logic;
+signal tc0_dati : std_logic_vector(15 downto 0);
+signal tc0_npr : std_logic;
+signal tc0_npg : std_logic;
+signal tc0_addr : std_logic_vector(17 downto 0);
+signal tc0_dato : std_logic_vector(15 downto 0);
+signal tc0_control_dati : std_logic;
+signal tc0_control_dato : std_logic;
 
 signal have_rh70 : integer range 0 to 1;
 
@@ -743,10 +757,6 @@ signal have_m9312l_odt : integer range 0 to 1 := 0;
 
 
 begin
-
-   -- tc11 is not instantiated; keep its sd card interface idle
-   tc_sdcard_req <= SD_REQ_IDLE;
-   tc_sdcard_debug <= (others => '0');
 
    with bootrom select have_m9312h_minc <=
       1 when boot_minc,
@@ -1353,6 +1363,43 @@ begin
 
       have_rh => have_rh,
       have_rh70 => have_rh70,
+      reset => cpu_init,
+      nclk => nclk,
+      clk => clk
+   );
+
+   tm0: entity work.tm03 port map(
+      base_addr => o"772440",
+      ivec => o"224",
+
+      br => tc0_br,
+      bg => tc0_bg,
+      int_vector => tc0_ivec,
+
+      npr => tc0_npr,
+      npg => tc0_npg,
+
+      bus_addr_match => tc0_addr_match,
+      bus_addr => unibus_addr,
+      bus_dati => tc0_dati,
+      bus_dato => unibus_dato,
+      bus_control_dati => unibus_control_dati,
+      bus_control_dato => unibus_control_dato,
+      bus_control_datob => unibus_control_datob,
+
+      bus_master_addr => tc0_addr,
+      bus_master_dati => unibus_busmaster_dati,
+      bus_master_dato => tc0_dato,
+      bus_master_control_dati => tc0_control_dati,
+      bus_master_control_dato => tc0_control_dato,
+      bus_master_nxm => busmaster_nxmabort,
+
+      sdcard_req => tm_sdcard_req,
+      sdcard_rsp => tm_sdcard_rsp,
+      sdcard_clk => sdcard_clk,
+      sdcard_debug => tm_sdcard_debug,
+
+      have_tm => have_tm,
       reset => cpu_init,
       nclk => nclk,
       clk => clk
@@ -2036,6 +2083,7 @@ begin
       else rl0_dati when rl0_addr_match = '1'
       else rk0_dati when rk0_addr_match = '1'
       else rh0_dati when rh0_addr_match = '1'
+      else tc0_dati when tc0_addr_match = '1'
       else xu0_dati when xu0_addr_match = '1'
       else dr11c0_dati when dr11c0_addr_match = '1'
       else mncad0_dati when mncad0_addr_match = '1'
@@ -2073,6 +2121,7 @@ begin
       or rl0_addr_match = '1'
       or rk0_addr_match = '1'
       or rh0_addr_match = '1'
+      or tc0_addr_match = '1'
       or xu0_addr_match = '1'
       or dr11c0_addr_match = '1'
       or mncad0_addr_match = '1'
@@ -2126,31 +2175,37 @@ begin
    unibus_busmaster_addr <= rl0_addr when rl0_npg = '1'
       else rk0_addr when rk0_npg = '1'
       else rh0_addr when rh0_npg = '1' and have_rh70 = 0
+      else tc0_addr when tc0_npg = '1'
       else xu0_addr when xu0_npg = '1'
       else "000000000000000000";
    unibus_busmaster_dato <= rl0_dato when rl0_npg = '1'
       else rk0_dato when rk0_npg = '1'
       else rh0_dato when rh0_npg = '1' and have_rh70 = 0
+      else tc0_dato when tc0_npg = '1'
       else xu0_dato when xu0_npg = '1'
       else "0000000000000000";
    unibus_busmaster_control_dati <= rl0_control_dati when rl0_npg = '1'
       else rk0_control_dati when rk0_npg = '1'
       else rh0_control_dati when rh0_npg = '1' and have_rh70 = 0
+      else tc0_control_dati when tc0_npg = '1'
       else xu0_control_dati when xu0_npg = '1'
       else '0';
    unibus_busmaster_control_dato <= rl0_control_dato when rl0_npg = '1'
       else rk0_control_dato when rk0_npg = '1'
       else rh0_control_dato when rh0_npg = '1' and have_rh70 = 0
+      else tc0_control_dato when tc0_npg = '1'
       else xu0_control_dato when xu0_npg = '1'
       else '0';
    unibus_busmaster_control_datob <= '0' when rl0_npg = '1'
       else '0' when rk0_npg = '1'
       else '0' when rh0_npg = '1' and have_rh70 = 0
+      else '0' when tc0_npg = '1'
       else '0' when xu0_npg = '1'
       else '0';
    unibus_busmaster_control_npg <= '1' when rl0_npg = '1'
       else '1' when rk0_npg = '1'
       else '1' when rh0_npg = '1' and have_rh70 = 0
+      else '1' when tc0_npg = '1'
       else '1' when xu0_npg = '1'
       else '0';
 
@@ -2191,6 +2246,7 @@ begin
                   rl0_npg <= '0';
                   rk0_npg <= '0';
                   rh0_npg <= '0';
+                  tc0_npg <= '0';
                   xu0_npg <= '0';
 
                   if rl0_npr = '1' then
@@ -2199,6 +2255,8 @@ begin
                      npr_state <= npr_rk0;
                   elsif rh0_npr = '1' then
                      npr_state <= npr_rh0;
+                  elsif tc0_npr = '1' then
+                     npr_state <= npr_tm0;
                   elsif xu0_npr = '1' then
                      npr_state <= npr_xu0;
                   end if;
@@ -2228,6 +2286,15 @@ begin
                      rh0_npg <= '0';
                   else
                      rh0_npg <= cpu_npg;
+                  end if;
+
+               when npr_tm0 =>
+                  cpu_npr <= '1';
+                  if tc0_npr = '0' then
+                     npr_state <= npr_idle;
+                     tc0_npg <= '0';
+                  else
+                     tc0_npg <= cpu_npg;
                   end if;
 
                when npr_xu0 =>
@@ -2289,6 +2356,9 @@ begin
                   elsif rl0_br = '1' then
                      br5_state <= br5_rl0;
                      cpu_br5 <= rl0_br;
+                  elsif tc0_br = '1' then
+                     br5_state <= br5_tm0;
+                     cpu_br5 <= tc0_br;
                   elsif rk0_br = '1' then
                      br5_state <= br5_rk0;
                      cpu_br5 <= rk0_br;
@@ -2304,6 +2374,14 @@ begin
                   rh0_bg <= cpu_bg5;
                   cpu_int_vector5 <= rh0_ivec;
                   if rh0_br = '0' and rh0_bg = '0' then
+                     br5_state <= br5_idle;
+                  end if;
+
+               when br5_tm0 =>
+                  cpu_br5 <= tc0_br;
+                  tc0_bg <= cpu_bg5;
+                  cpu_int_vector5 <= tc0_ivec;
+                  if tc0_br = '0' and tc0_bg = '0' then
                      br5_state <= br5_idle;
                   end if;
 
