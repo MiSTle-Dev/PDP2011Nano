@@ -101,7 +101,7 @@ signal disk_rsp : sd_rsp_array_t;
 signal rk_sddebug : std_logic_vector(3 downto 0);
 signal rl_sddebug : std_logic_vector(3 downto 0);
 signal rh_sddebug : std_logic_vector(3 downto 0);
-signal tc_sddebug : std_logic_vector(3 downto 0);
+signal tm_sddebug : std_logic_vector(3 downto 0);
 signal leds           : std_logic_vector(5 downto 0);
 signal sys_reset       : std_logic := '0';
 signal cpu_reset : std_logic;
@@ -110,11 +110,11 @@ signal cpu_reset_s2 : std_logic := '1';
 signal vsd_sel_rk : std_logic := '0';
 signal vsd_sel_rl : std_logic := '0';
 signal vsd_sel_rh : std_logic := '0';
-signal vsd_sel_tc : std_logic := '0';
+signal vsd_sel_tm : std_logic := '0';
 signal have_rk    : integer := 0;
 signal have_rl    : integer := 0;
 signal have_rh    : integer := 0;
-signal have_tc    : integer := 0;
+signal have_tm    : integer := 0;
 signal modelcode  : integer;
 signal system_cpu : std_logic_vector(2 downto 0);
 signal img_present : std_logic_vector(7 downto 0) := (others => '0');
@@ -429,12 +429,12 @@ begin
          vsd_sel_rk <= '0';
          vsd_sel_rl <= '0';
          vsd_sel_rh <= '0';
-         vsd_sel_tc <= '0';
+         vsd_sel_tm <= '0';
       else
          vsd_sel_rk <= img_present(0);
          vsd_sel_rl <= img_present(1);
          vsd_sel_rh <= img_present(2);
-         vsd_sel_tc <= img_present(3);
+         vsd_sel_tm <= img_present(3);
       end if;
    end if;
 end process;
@@ -442,7 +442,7 @@ end process;
 have_rk <= 1 when vsd_sel_rk = '1' else 0;
 have_rl <= 1 when vsd_sel_rl = '1' else 0;
 have_rh <= 1 when vsd_sel_rh = '1' else 0; 
-have_tc <= 1 when vsd_sel_tc = '1' else 0; 
+have_tm <= 1 when vsd_sel_tm = '1' else 0; 
 
 modelcode <= 20 when system_cpu = "000" else
              34 when system_cpu = "001" else
@@ -477,7 +477,7 @@ pdp11_inst: entity work.top
     have_rk        => have_rk,
     have_rl        => have_rl,
     have_rh        => have_rh,
-    have_tc        => have_tc,
+    have_tm        => have_tm,
     have_xu        => 0,
     rx1            => uart_rx,
     tx1            => uart_tx,
@@ -501,9 +501,9 @@ pdp11_inst: entity work.top
     rh_sdcard_debug => rh_sddebug,
     rh_type         => rh_type,
 
-    tc_sdcard_req   => disk_req(3),
-    tc_sdcard_rsp   => disk_rsp(3),
-    tc_sdcard_debug => tc_sddebug,
+    tm_sdcard_req   => disk_req(3),
+    tm_sdcard_rsp   => disk_rsp(3),
+    tm_sdcard_debug => tm_sddebug,
 
     xu_cs          => open,
     xu_mosi        => open,

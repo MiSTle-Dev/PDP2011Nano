@@ -50,7 +50,7 @@ begin
 
    process(clk, base_addr_match)
    begin
-      if clk = '1' and clk'event then
+      if rising_edge(clk) then
          bus_dati(7 downto 0) <= meme(conv_integer(bus_addr(8 downto 1)));
          bus_dati(15 downto 8) <= memo(conv_integer(bus_addr(8 downto 1)));
       end if;

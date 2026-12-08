@@ -2,7 +2,7 @@
 
 The [**PDP-11**](https://en.wikipedia.org/wiki/PDP-11) is Digital Equipment Corporation's 16-bit minicomputer, launched in 1970. It is one of the most influential minicomputers ever built; early Unix and the C language were developed on it.
 
-PDP2011Nano is a PDP-11 FPGA core for Tang and MiSTle boards, derived from the [pdp2011](https://pdp2011.sytse.net) core. It adds features such as TN20k 32-bit DRAM support, modified disk controllers and sdcard interface apart from a hardwired [VT52](https://en.wikipedia.org/wiki/VT52) terminal console, which saves resources so the core fits on a Nano 20k FPGA board.
+PDP2011Nano is a PDP-11 FPGA core for Tang and MiSTle boards, derived from the [pdp2011](https://pdp2011.sytse.net) core. It adds features such as TN20k 32-bit DRAM support, modified disk controllers, tape controller and sdcard interface apart from a hardwired [VT52](https://en.wikipedia.org/wiki/VT52) terminal console, which saves resources so the core fits on a Nano 20k FPGA board.
 
 | Board      | FPGA       |Note|
 | ---        |        -   |-|
@@ -22,7 +22,8 @@ The original pdp2011 VHDL code is copyright © 2008–2025 [Sytse van Slooten](h
 ## Features
 
 * Configurable as PDP-11/20, 11/34, 11/44, 11/45, 11/70 or 11/94
-* Disk controllers for RK, RL and RH (RM/RP) disks
+* Disk controllers for RK, RL, RH (RM/RP) disks
+* Massbus controller with a TM03 formatter and [TE16/ TU16](https://en.wikipedia.org/wiki/DECtape) drive
 * [VT52](https://en.wikipedia.org/wiki/VT52) Terminal interface for an HDMI screen and USB keyboard
 * Support for a second terminal via serial interface (TN20k USB-C with M0SDock or PiPico)
 
@@ -38,7 +39,6 @@ The original pdp2011 VHDL code is copyright © 2008–2025 [Sytse van Slooten](h
 
 ## feature candidates
 
-* Magnetic tape
 * Paper tape
 * TN20k support for the [MINC Modular Instrument Computer](https://en.wikipedia.org/wiki/MINC-11?action=edit&redlink=1)
 * Networking via an FPGA companion WLAN/LAN modem

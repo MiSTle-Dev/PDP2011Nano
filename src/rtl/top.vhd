@@ -44,7 +44,7 @@ entity top is
       have_rk        : in integer range 0 to 1;
       have_rl        : in integer range 0 to 1;
       have_rh        : in integer range 0 to 1;
-      have_tc        : in integer range 0 to 1;
+      have_tm        : in integer range 0 to 1;
       have_xu        : in integer range 0 to 4;
 
 		-- VT settings
@@ -75,9 +75,9 @@ entity top is
 		rh_sdcard_debug: out std_logic_vector (3 downto 0);
       rh_type        : in integer range 1 to 7 := 6; 
 
-      tc_sdcard_req   : out sd_req_t;
-      tc_sdcard_rsp   : in sd_rsp_t := SD_RSP_IDLE;
-      tc_sdcard_debug: out std_logic_vector (3 downto 0);
+      tm_sdcard_req   : out sd_req_t;
+      tm_sdcard_rsp   : in sd_rsp_t := SD_RSP_IDLE;
+      tm_sdcard_debug: out std_logic_vector (3 downto 0);
 
       -- Ethernet
       xu_cs   : out std_logic;
@@ -264,10 +264,10 @@ begin
       rh_sdcard_debug => rh_sdcard_debug,
       rh_type => rh_type,
 
-      have_tc => have_tc,
-      tc_sdcard_req => tc_sdcard_req,
-      tc_sdcard_rsp => tc_sdcard_rsp,
-      tc_sdcard_debug => tc_sdcard_debug,
+      have_tm => have_tm,
+      tm_sdcard_req => tm_sdcard_req,
+      tm_sdcard_rsp => tm_sdcard_rsp,
+      tm_sdcard_debug => tm_sdcard_debug,
 
       have_xu => have_xu, -- have_xu_esp,
       xu_cs => xu_cs,
