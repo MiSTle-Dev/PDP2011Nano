@@ -1,0 +1,23 @@
+create_clock -name clk_in -period 20.000 -waveform {0.000 10.000} [get_ports {clk_in}]
+
+# PLL primitive: VCO = 50 MHz * (20 + 1/8) = 1006.25 MHz (IDIV 1, MDIV 20 + frac 1/8);
+# output dividers = 4, 8, 10, 20, 40 (CLKOUT0..CLKOUT4). CLKOUT0 (pixel x10) is unused by the top level.
+create_generated_clock -name clk_hdmi_x5 -source [get_ports {clk_in}] -multiply_by 161 -divide_by 64 [get_pins {pll_inst/u_pll/PLL_inst/CLKOUT1}]
+create_generated_clock -name clk_100 -source [get_ports {clk_in}] -multiply_by 161 -divide_by 80 [get_pins {pll_inst/u_pll/PLL_inst/CLKOUT2}]
+create_generated_clock -name clk_50 -source [get_ports {clk_in}] -multiply_by 161 -divide_by 160 [get_pins {pll_inst/u_pll/PLL_inst/CLKOUT3}]
+create_generated_clock -name clk_pixel -source [get_ports {clk_in}] -multiply_by 161 -divide_by 320 [get_pins {pll_inst/u_pll/PLL_inst/CLKOUT4}]
+create_generated_clock -name clk_cpu -source [get_pins {pll_inst/u_pll/PLL_inst/CLKOUT2}] -divide_by 14 [get_pins {pdp11_inst/sdram0/cpuclk_s1/Q}]
+
+# ODDR D0=0, D1=1 forwards an inverted c0 to SDRAM.
+create_generated_clock -name clk_sdram -source [get_pins {pll_inst/u_pll/PLL_inst/CLKOUT2}] -divide_by 1 -invert [get_ports {O_sdram_clk}]
+
+# External SPI mode 1, up to 24 MHz on either connector. Propagate both
+# alternatives through the selected-clock mux; neither is related to the PLL.
+create_clock -name clk_spi_onboard -period 41.666667 -waveform {0.000000 20.833333} [get_ports {spi_sclk}]
+create_clock -name clk_spi_companion -period 41.666667 -waveform {0.000000 20.833333} [get_ports {pmod_companion_clk}]
+create_clock -name spi_io_clk -period 41.666667 -waveform {0.000000 20.833333} [get_nets {spi_io_clk}]
+set_clock_groups -asynchronous -group [get_clocks {clk_pixel}] -group [get_clocks {clk_spi_onboard clk_spi_companion spi_io_clk}]
+
+report_timing -setup -from_clock [get_clocks {clk_pixel}] -to_clock [get_clocks {clk_pixel}] -max_paths 100 -max_common_paths 1
+report_timing -setup -from_clock [all_clocks] -to_clock [all_clocks] -max_paths 100 -max_common_paths 1
+report_timing -hold -from_clock [all_clocks] -to_clock [all_clocks] -max_paths 100 -max_common_paths 1

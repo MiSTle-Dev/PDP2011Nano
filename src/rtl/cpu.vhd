@@ -255,6 +255,8 @@ signal rbus_data : std_logic_vector(15 downto 0);
 signal rbus_data_m8 : std_logic_vector(15 downto 0);
 signal rbus_data_m4 : std_logic_vector(15 downto 0);
 signal rbus_data_m2 : std_logic_vector(15 downto 0);
+signal yellow_limit_p2 : unsigned(16 downto 0);
+signal red_limit_p2 : unsigned(16 downto 0);
 signal rbus_data_m1 : std_logic_vector(15 downto 0);
 signal rbus_data_p8 : std_logic_vector(15 downto 0);
 signal rbus_data_p4 : std_logic_vector(15 downto 0);
@@ -560,6 +562,9 @@ begin
       '1' when state_trapd,
       '0' when others;
 
+   yellow_limit_p2 <= unsigned('0' & cpu_stack_limit(15 downto 8) & "11111110") + 2;
+   red_limit_p2 <= unsigned('0' & cpu_stack_limit(15 downto 8) & "11100000") + 2;
+
    yellow_stack_trap_trigger <= '1'
       when
          have_stacklimit_simple = 1
@@ -568,7 +573,7 @@ begin
          and psw(15 downto 14) = "00"
          and yellow_stack_trap_inhibit = '0'
          and red_stack_trap = '0'
-         and rbus_data_m2(15 downto 8) = "00000000"
+         and unsigned(rbus_data) >= 2 and unsigned(rbus_data) <= 257
 
       else '1'
       when
@@ -578,7 +583,7 @@ begin
          and psw(15 downto 14) = "00"
          and yellow_stack_trap_inhibit = '0'
          and red_stack_trap = '0' and red_stack_trap_trigger = '0'
-         and unsigned(cpu_stack_limit(15 downto 8) & "11111110") > unsigned(rbus_data_m2)
+         and unsigned(rbus_data) >= 2 and yellow_limit_p2 > unsigned('0' & rbus_data)
 
       else '0';
 
@@ -607,7 +612,7 @@ begin
          and (
             oddabort = '1'
             or nxmabort = '1'
-            or unsigned(cpu_stack_limit(15 downto 8) & "11100000") > unsigned(rbus_data_m2)
+            or (unsigned(rbus_data) >= 2 and red_limit_p2 > unsigned('0' & rbus_data))
             or rbus_data(15 downto 1) = "111111111111111"
          )
       else '0';
