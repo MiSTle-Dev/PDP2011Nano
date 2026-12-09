@@ -90,6 +90,7 @@ module vt52 (
                       );
 
    char_buffer char_buffer(.clk(clk),
+                           .read_clk(clk_pixel),
                            .din(new_char),
                            .waddr(new_char_address),
                            .wen(new_char_wen),
@@ -99,7 +100,7 @@ module vt52 (
                            .graphic_character(graphic_character)
                            );
 
-   char_rom char_rom(.clk(clk),
+   char_rom char_rom(.clk(clk_pixel),
                      .addr(char_rom_address),
                      .dout(char_rom_data),
                      .graphic_character(graphic_character)

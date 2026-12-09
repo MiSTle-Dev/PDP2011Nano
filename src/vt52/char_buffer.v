@@ -6,6 +6,7 @@ module char_buffer
   #(parameter BUF_SIZE = 2000,
     parameter ADDR_BITS = 11)
    (input  clk,
+    input  read_clk,
     input  [7:0] din,
     input  [ADDR_BITS-1:0] waddr,
     input  wen,
@@ -29,6 +30,9 @@ module char_buffer
          mem[waddr] <= {select_graphic_glyph,
                         select_graphic_glyph ? (din | 8'h80) : din};
       end
+   end
+
+   always @(posedge read_clk) begin
       dout <= mem[raddr][7:0];
       graphic_character <= mem[raddr][8];
    end

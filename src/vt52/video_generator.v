@@ -86,8 +86,7 @@ module video_generator
 
    reg [7:0] glyph_pixels;
 
-   // Prefetch two pixels early so both 2x-clocked memories settle even when
-   // clock edges coincide. Hold each glyph while fetching the following one.
+   // Prefetch two pixels early for the registered character and font reads.
    assign char_buffer_address = wrapped_address[10:0];
    assign char_rom_address = { char_buffer_data, fetch_y[3:0] };
 

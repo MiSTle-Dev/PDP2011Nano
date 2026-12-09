@@ -38,8 +38,7 @@ are several submodules that interact to provide the functionality:
 - **char_rom.v**: 4KB char rom for the font (8x16, latin-1 character set)
 - **video_generator.v**: vga video generation (green on black,
 640x384, @70Hz) including syncs, cursor generation, combination of the
-char buffer & char rom info. This is the only module that runs @24Mhz
-(half usb clock speed)
+char buffer & char rom info.
 - **keymap_rom.v**: 2KB rom to map ps/2 keycodes to different actions
 - **keyboard.v**: ps/2 communication & keymap handling (including caps
   lock, shift, control and alt which is mapped to Esc+key)
@@ -49,6 +48,9 @@ char buffer & char rom info. This is the only module that runs @24Mhz
   registers
 - **tinyfpga_bx_usbserial/**: USB<->Serial bridge (undetermined bps)
 - **Makefile**: just do 'make' to compile or 'make prog' to program
+
+In this integration, the character buffer is written on `clk` and read on
+`clk_pixel`. The font ROM and video generator also use `clk_pixel`.
 
 ## Connections
 I'll try to add some schematics later, but basically I'm driving
