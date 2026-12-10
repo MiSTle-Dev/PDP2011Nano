@@ -102,6 +102,7 @@ entity top is
       dram_clk       : out std_logic;
       dram_we_n      : out std_logic;
       dram_cs_n      : out std_logic;
+      dram_cs_n_neo  : out std_logic;
 
 		-- vga and keyboard
       vga_hsync      : out std_logic;
@@ -346,6 +347,7 @@ begin
       dram_cas_n => dram_cas_n,
       dram_we_n => dram_we_n,
       dram_cs_n => dram_cs_n,
+      dram_cs_n_neo => dram_cs_n_neo,
       dram_cke => dram_cke,
       dram_clk => dram_clk,
 
