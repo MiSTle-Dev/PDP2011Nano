@@ -190,7 +190,9 @@ GSR_inst: GSR
 
 -- enable JTAG if any button has been pressed during boot and also once
 -- the external FPGA Companion has been seen
-  jtagseln <= not (not pll_lock or boot_button_detected or spi_ext or bl616_jtagsel);
+--  jtagseln <= not (not pll_lock or boot_button_detected or spi_ext or bl616_jtagsel);
+-- onboard bl616 only
+  jtagseln <= not (not pll_lock or bl616_jtagsel);
 
   process (clk_in)
   begin
@@ -198,7 +200,7 @@ GSR_inst: GSR
       if pll_lock = '0' then
         spi_ext <= '0';
       elsif pmod_companion_ss = '0' then
-        spi_ext <= '0'; -- debug onboard bl616 only 
+--        spi_ext <= '1'; -- onboard bl616 only
       end if;
     end if;
   end process;

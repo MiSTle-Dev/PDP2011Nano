@@ -5,8 +5,6 @@
     <Version>5</Version>
     <Device name="GW5AT-60B" pn="GW5AT-LV60PG484AC1/I0">gw5at60b-002</Device>
     <FileList>
-        <File path="rtl/sd_bus_pkg.vhd" type="file.vhdl" enable="1"/>
-        <File path="rtl/sd_sector_port.vhd" type="file.vhdl" enable="1"/>
         <File path="gowin_dpb/sector_dpram.v" type="file.verilog" enable="1"/>
         <File path="hdmi/audio_clock_regeneration_packet.sv" type="file.verilog" enable="1"/>
         <File path="hdmi/audio_info_frame.sv" type="file.verilog" enable="1"/>
@@ -63,7 +61,6 @@
         <File path="rtl/m9312l-minc.vhd" type="file.vhdl" enable="1"/>
         <File path="rtl/m9312l-odt.vhd" type="file.vhdl" enable="1"/>
         <File path="rtl/m9312l-pdp2011.vhd" type="file.vhdl" enable="1"/>
-        <File path="rtl/top.vhd" type="file.vhdl" enable="1"/>
         <File path="rtl/mmu.vhd" type="file.vhdl" enable="1"/>
         <File path="rtl/mncaa.vhd" type="file.vhdl" enable="1"/>
         <File path="rtl/mncad.vhd" type="file.vhdl" enable="1"/>
@@ -76,11 +73,14 @@
         <File path="rtl/pdp2011.vhd" type="file.vhdl" enable="1"/>
         <File path="rtl/ps2.vhd" type="file.vhdl" enable="1"/>
         <File path="rtl/rh11.vhd" type="file.vhdl" enable="1"/>
-        <File path="rtl/tm03.vhd" type="file.vhdl" enable="1"/>
         <File path="rtl/rk11.vhd" type="file.vhdl" enable="1"/>
         <File path="rtl/rl11.vhd" type="file.vhdl" enable="1"/>
+        <File path="rtl/sd_bus_pkg.vhd" type="file.vhdl" enable="1"/>
+        <File path="rtl/sd_sector_port.vhd" type="file.vhdl" enable="1"/>
         <File path="rtl/sdram.vhd" type="file.vhdl" enable="1"/>
         <File path="rtl/tc11.vhd" type="file.vhdl" enable="1"/>
+        <File path="rtl/tm03.vhd" type="file.vhdl" enable="1"/>
+        <File path="rtl/top.vhd" type="file.vhdl" enable="1"/>
         <File path="rtl/unibus.vhd" type="file.vhdl" enable="1"/>
         <File path="rtl/vga.vhd" type="file.vhdl" enable="1"/>
         <File path="rtl/vgacr.vhd" type="file.vhdl" enable="1"/>
@@ -96,9 +96,9 @@
         <File path="rtl/xubr.vhd" type="file.vhdl" enable="1"/>
         <File path="rtl/xubs.vhd" type="file.vhdl" enable="1"/>
         <File path="rtl/xubw.vhd" type="file.vhdl" enable="1"/>
-        <File path="tang/tc60k/pdp11nano.vhd" type="file.vhdl" enable="1"/>
         <File path="tang/tc60k/gowin_pll_60k.vhd" type="file.vhdl" enable="1"/>
         <File path="tang/tc60k/gowin_pll_60k_mod.vhd" type="file.vhdl" enable="1"/>
+        <File path="tang/tc60k/pdp11nano.vhd" type="file.vhdl" enable="1"/>
         <File path="tang/tc60k/pdp11nano.cst" type="file.cst" enable="1"/>
         <File path="tang/tc60k/pdp11nano.sdc" type="file.sdc" enable="1"/>
     </FileList>
