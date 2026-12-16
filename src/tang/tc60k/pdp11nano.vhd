@@ -122,7 +122,7 @@ signal sys_reset       : std_logic := '0';
 signal cpu_reset : std_logic;
 signal cpu_reset_s1 : std_logic := '1';
 signal cpu_reset_s2 : std_logic := '1';
-signal spi_ext          : std_logic := '0';
+signal spi_ext    : std_logic;
 signal vsd_sel_rk : std_logic := '0';
 signal vsd_sel_rl : std_logic := '0';
 signal vsd_sel_rh : std_logic := '0';
@@ -152,6 +152,9 @@ signal system_rh_type : std_logic_vector(2 downto 0);
 signal uart_rx_int : std_logic;
 signal system_console : std_logic;
 signal system_bootrom : std_logic;
+attribute syn_preserve : integer;
+attribute syn_preserve of boot_button_detected : signal is 1;
+attribute syn_preserve of spi_ext : signal is 1;
 
 component CLKDIV
     generic (
@@ -178,21 +181,16 @@ GSR_inst: GSR
         GSRI => '1'
     );
 
-  process (clk_in)
+  process (pll_lock)
   begin
-    if rising_edge(clk_in) then
-      if btn_captured = '0' and pll_lock = '1' then
-        boot_button_detected <= '1' when key_user_n = '0' or key_reset_n = '0' else '0';
-        btn_captured <= '1';
-      end if;
+    if rising_edge(pll_lock) then
+      boot_button_detected <= '1' when key_user_n = '0' or key_reset_n = '0' else '0';
     end if;
   end process;
 
 -- enable JTAG if any button has been pressed during boot and also once
 -- the external FPGA Companion has been seen
---  jtagseln <= not (not pll_lock or boot_button_detected or spi_ext or bl616_jtagsel);
--- onboard bl616 only
-  jtagseln <= not (not pll_lock or bl616_jtagsel);
+  jtagseln <= not (not pll_lock or boot_button_detected or spi_ext or bl616_jtagsel);
 
   process (clk_in)
   begin
