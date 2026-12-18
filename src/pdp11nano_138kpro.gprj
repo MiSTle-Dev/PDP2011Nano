@@ -61,7 +61,7 @@
         <File path="rtl/m9312l-minc.vhd" type="file.vhdl" enable="1"/>
         <File path="rtl/m9312l-odt.vhd" type="file.vhdl" enable="1"/>
         <File path="rtl/m9312l-pdp2011.vhd" type="file.vhdl" enable="1"/>
-        <File path="rtl/mmu.vhd" type="file.vhdl" enable="1"/>
+        <File path="rtl/mmu.vhd" type="file.vhdl" enable="0"/>
         <File path="rtl/mncaa.vhd" type="file.vhdl" enable="1"/>
         <File path="rtl/mncad.vhd" type="file.vhdl" enable="1"/>
         <File path="rtl/mncdi.vhd" type="file.vhdl" enable="1"/>
@@ -77,10 +77,10 @@
         <File path="rtl/rl11.vhd" type="file.vhdl" enable="1"/>
         <File path="rtl/sd_bus_pkg.vhd" type="file.vhdl" enable="1"/>
         <File path="rtl/sd_sector_port.vhd" type="file.vhdl" enable="1"/>
-        <File path="rtl/sdram.vhd" type="file.vhdl" enable="1"/>
+        <File path="rtl/sdram.vhd" type="file.vhdl" enable="0"/>
         <File path="rtl/tc11.vhd" type="file.vhdl" enable="1"/>
         <File path="rtl/tm03.vhd" type="file.vhdl" enable="1"/>
-        <File path="rtl/top.vhd" type="file.vhdl" enable="1"/>
+        <File path="rtl/top.vhd" type="file.vhdl" enable="0"/>
         <File path="rtl/unibus.vhd" type="file.vhdl" enable="1"/>
         <File path="rtl/vga.vhd" type="file.vhdl" enable="1"/>
         <File path="rtl/vgacr.vhd" type="file.vhdl" enable="1"/>
@@ -98,7 +98,10 @@
         <File path="rtl/xubw.vhd" type="file.vhdl" enable="1"/>
         <File path="tang/tm138kpro/gowin_pll_138k.vhd" type="file.vhdl" enable="1"/>
         <File path="tang/tm138kpro/gowin_pll_138k_mod.vhd" type="file.vhdl" enable="1"/>
+        <File path="tang/tm138kpro/mmu.vhd" type="file.vhdl" enable="1"/>
         <File path="tang/tm138kpro/pdp11nano.vhd" type="file.vhdl" enable="1"/>
+        <File path="tang/tm138kpro/sdram.vhd" type="file.vhdl" enable="1"/>
+        <File path="tang/tm138kpro/top.vhd" type="file.vhdl" enable="1"/>
         <File path="tang/tm138kpro/pdp11nano.cst" type="file.cst" enable="1"/>
         <File path="tang/tm138kpro/pdp11nano.sdc" type="file.sdc" enable="1"/>
     </FileList>

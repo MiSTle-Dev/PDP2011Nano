@@ -48,7 +48,9 @@ module sysctrl (
   output reg [1:0]  system_color,
   output reg [2:0]  system_rh_type,
   output reg        system_console,
-  output reg        system_bootrom
+  output reg        system_bootrom,
+  output reg        system_memory,
+  output reg        system_bits_per_char
 );
 
 reg [3:0] state;
@@ -117,6 +119,8 @@ always @(posedge clk) begin
       system_rh_type <= 3'b110;  // default to RP06
       system_console <= 1'b0;    // default to Virtual VT
       system_bootrom <= 1'b0;    // default to PDP2011
+      system_memory <= 1'b0;  // default to 4MB
+      system_bits_per_char <= 1'b0;  // default to 8 bits per char
    end else begin // if (reset)
       //  bring button state into local clock domain
       buttonsD <= buttons;
@@ -198,6 +202,8 @@ always @(posedge clk) begin
                     if(id == ")") system_rh_type <= data_in[2:0];
                     if(id == "O") system_console <= data_in[0];
                     if(id == "$") system_bootrom <= data_in[0];
+                    if(id == "0") system_memory <= data_in[0];
+                    if(id == "1") system_bits_per_char <= data_in[0];
                 end
             end
 

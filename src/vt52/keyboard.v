@@ -75,7 +75,7 @@ reg old_kbd_strobe_d;
          usb_keycode <= 0;
 
          modifier_pressed = 6'h00;
-         caps_lock_active <= 1;  // default caps lock active to get capital characters
+         caps_lock_active <= 0;
          special_data <= 0;
       end
       else if (valid) begin

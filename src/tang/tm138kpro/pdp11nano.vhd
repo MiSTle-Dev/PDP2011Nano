@@ -23,7 +23,7 @@ port(
 
     -- UART pins via USB_A connector
     uart_rx         : in std_logic;
-    uart_tx         : out std_logic;
+--    uart_tx         : out std_logic;
 
     tmds_clk_p      : out std_logic;
     tmds_clk_n      : out std_logic;
@@ -161,6 +161,9 @@ signal system_bootrom : std_logic;
 signal key_user_n       : std_logic;
 signal key_reset_n      : std_logic;
 signal somleds        : std_logic_vector(1 downto 0);
+signal system_memory : std_logic;
+signal system_bits_per_char : std_logic;
+signal uart_tx : std_logic;
 
 component CLKDIV
     generic (
@@ -226,7 +229,7 @@ GSR_inst: GSR
   pmod_companion_dout <= spi_io_dout;
   pmod_companion_intn <= int_out_n;
 
-  uart_rx_int <= uart_rx when spi_ext = '1' else '1';
+  uart_rx_int <= jtagseln when spi_ext = '1' else '1';
 
   leds_n(5 downto 0) <= not leds(5 downto 0);
   somleds_n <=  not somleds;
@@ -319,6 +322,8 @@ module_inst: entity work.sysctrl
   system_rh_type       => system_rh_type,
   system_console       => system_console,
   system_bootrom       => system_bootrom,
+  system_memory        => system_memory,
+  system_bits_per_char  => system_bits_per_char,
 
   -- port io (used to expose rs232)
   port_status         => (others=>'0'),
@@ -535,6 +540,8 @@ pdp11_inst: entity work.top
     modelcode      => modelcode,
     serial_console => system_console,
     system_bootrom => system_bootrom,
+    memory         => system_memory,
+    bits_per_char  => system_bits_per_char,
     have_rk        => have_rk,
     have_rl        => have_rl,
     have_rh        => have_rh,
