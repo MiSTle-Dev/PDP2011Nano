@@ -106,7 +106,7 @@ signal sd_rsrc        : std_logic_vector(2 downto 0);
 signal sd_core_busy   : std_logic;
 signal sd_card_ready  : std_logic;
 signal sd_wr_err      : std_logic;
--- slot 0: RK11, slot 1: RL11, slot 2: RH11, slot 3: TC11
+-- slot 0: RK11, slot 1: RL11, slot 2: RH11, slot 3: TM03
 type sd_req_array_t is array (0 to 3) of sd_req_t;
 type sd_rsp_array_t is array (0 to 3) of sd_rsp_t;
 signal disk_req : sd_req_array_t;
@@ -149,6 +149,8 @@ signal rh_type    : integer range 1 to 7;
 signal system_rh_type : std_logic_vector(2 downto 0);
 signal system_console : std_logic;
 signal system_bootrom : std_logic;
+signal system_memory : std_logic;
+signal system_bits_per_char : std_logic;
 
 component CLKDIV
     generic (
@@ -284,6 +286,8 @@ module_inst: entity work.sysctrl
   system_rh_type       => system_rh_type,
   system_console       => system_console,
   system_bootrom       => system_bootrom,
+  system_memory        => system_memory,
+  system_bits_per_char  => system_bits_per_char,
 
   -- port io (used to expose rs232)
   port_status         => (others=>'0'),
@@ -500,6 +504,8 @@ pdp11_inst: entity work.top
     modelcode      => modelcode,
     serial_console => system_console,
     system_bootrom => system_bootrom,
+    memory         => system_memory,
+    bits_per_char  => system_bits_per_char,
     have_rk        => have_rk,
     have_rl        => have_rl,
     have_rh        => have_rh,

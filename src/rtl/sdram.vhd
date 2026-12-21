@@ -80,6 +80,7 @@ signal cpuresetlength : integer range 0 to 63 := 63;
 signal dram_addr_bit1 : std_logic;
 
 signal dram_counter : integer range 0 to 32767;
+signal dram_counter_zero : std_logic := '0';
 signal dram_wait : integer range 0 to 15;
 
 type dram_fsm_type is (
@@ -152,6 +153,12 @@ begin
    process(c0)
    begin
       if rising_edge(c0) then
+         if dram_counter = 0 then
+            dram_counter_zero <= '1';
+         else
+            dram_counter_zero <= '0';
+         end if;
+
          if reset = '1' then
             dram_fsm <= dram_init;
             dram_cs_n <= '0';
@@ -185,6 +192,7 @@ begin
                   cpureset <= '1';
                   cpuresetlength <= 63;
                   dram_counter <= 32767;
+                  dram_counter_zero <= '0';
                   dram_fsm <= dram_poweron;
 
                when dram_poweron =>
@@ -198,7 +206,7 @@ begin
 
                   O_sdram_ba <= "00";
 
-                  if dram_counter = 0 then
+                  if dram_counter_zero = '1' then
                      dram_fsm <= dram_pwron_pre;
                   else
                      dram_counter <= dram_counter - 1;
@@ -247,7 +255,7 @@ begin
                   dram_cs_n <= '1';
                   dram_cs_n_neo <= '1';
                   if dram_wait = 0 then
-                     if dram_counter = 0 then
+                     if dram_counter_zero = '1' then
                         dram_fsm <= dram_pwron_mrs;
                      else
                         dram_counter <= dram_counter - 1;

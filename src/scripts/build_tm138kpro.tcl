@@ -62,6 +62,7 @@ add_file rtl/m9312h-pdp2011.vhd
 add_file rtl/m9312l-minc.vhd
 add_file rtl/m9312l-odt.vhd
 add_file rtl/m9312l-pdp2011.vhd
+add_file rtl/mmu.vhd
 add_file rtl/mncaa.vhd
 add_file rtl/mncad.vhd
 add_file rtl/mncdi.vhd
@@ -70,12 +71,14 @@ add_file rtl/mnckw.vhd
 add_file rtl/paneldb.vhd
 add_file rtl/paneldriver.vhd
 add_file rtl/panelos.vhd
+add_file rtl/top.vhd
 add_file rtl/pdp2011.vhd
 add_file rtl/ps2.vhd
 add_file rtl/rh11.vhd
 add_file rtl/tm03.vhd
 add_file rtl/rk11.vhd
 add_file rtl/rl11.vhd
+add_file rtl/sdram.vhd
 add_file rtl/tc11.vhd
 add_file rtl/unibus.vhd
 add_file rtl/vga.vhd
@@ -94,15 +97,11 @@ add_file rtl/xubs.vhd
 add_file rtl/xubw.vhd
 add_file tang/tm138kpro/gowin_pll_138k.vhd
 add_file tang/tm138kpro/gowin_pll_138k_mod.vhd
-add_file tang/tm138kpro/mmu.vhd
 add_file tang/tm138kpro/pdp11nano.vhd
-add_file tang/tm138kpro/sdram.vhd
-add_file tang/tm138kpro/top.vhd
 add_file tang/tm138kpro/pdp11nano.cst
 add_file tang/tm138kpro/pdp11nano.sdc
 
 set_option -synthesis_tool gowinsynthesis
-set_option -opt_goal timing
 set_option -output_base_name pdp11_138kpro
 set_option -verilog_std sysv2017
 set_option -vhdl_std vhd2008
@@ -117,14 +116,13 @@ set_option -use_jtag_as_gpio 1
 set_option -use_mode_as_gpio 0
 set_option -rw_check_on_ram 0
 set_option -user_code 00000001
-set_option -bit_security 1
 set_option -bit_compress 1
 set_option -ireg_in_iob 1
 set_option -oreg_in_iob 1
 set_option -ioreg_in_iob 1
 #set_option -enable_dsrm 1
-#set_option -place_option 3
-#set_option -route_option 2
+set_option -place_option 2
+set_option -route_option 1
 set_option -bit_incl_bsram_init 1
 set_option -vccx 1.8
 #set_option -replicate_resources 1
