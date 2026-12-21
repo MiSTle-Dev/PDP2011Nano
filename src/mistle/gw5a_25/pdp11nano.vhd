@@ -135,6 +135,8 @@ signal uart_rx     : std_logic;
 signal uart_tx     : std_logic;
 signal system_console : std_logic;
 signal system_bootrom : std_logic;
+signal system_memory : std_logic;
+signal system_bits_per_char : std_logic;
 
 component CLKDIV
     generic (
@@ -258,6 +260,8 @@ module_inst: entity work.sysctrl
   system_rh_type       => system_rh_type,
   system_console       => system_console,
   system_bootrom       => system_bootrom,
+  system_memory        => system_memory,
+  system_bits_per_char  => system_bits_per_char,
 
   -- port io (used to expose rs232)
   port_status         => (others=>'0'),
@@ -474,6 +478,8 @@ pdp11_inst: entity work.top
     modelcode      => modelcode,
     serial_console => system_console,
     system_bootrom => system_bootrom,
+    memory         => system_memory,
+    bits_per_char  => system_bits_per_char,
     have_rk        => have_rk,
     have_rl        => have_rl,
     have_rh        => have_rh,

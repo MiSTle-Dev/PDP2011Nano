@@ -112,6 +112,9 @@ set_option -bit_security 1
 set_option -ireg_in_iob 1
 set_option -oreg_in_iob 1
 set_option -ioreg_in_iob 1
-set_option -enable_dsrm 1
+set_option -gen_text_timing_rpt 1
+set_option -place_option 1
+set_option -route_option 0
+#set_option -enable_dsrm 1
 
 run all

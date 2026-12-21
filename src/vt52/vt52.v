@@ -9,6 +9,8 @@ module vt52 (
             output hblank,
             output video,
             output led,
+            input cursor_blink,
+            input bits_per_char,
             input [7:0] usb_kbd,
             input kbd_strobe,
             input  rxd,
@@ -29,6 +31,7 @@ module vt52 (
    wire [ROW_BITS-1:0]  new_cursor_y;
    wire [COL_BITS-1:0]  new_cursor_x;
    wire new_cursor_wen;
+   wire raw_cursor_blink_on;
    wire cursor_blink_on;
    wire [ROW_BITS-1:0] cursor_y;
    wire [COL_BITS-1:0] cursor_x;
@@ -57,7 +60,9 @@ module vt52 (
    assign reply_ready = uart_in_ready;
    assign keyboard_ready = uart_in_ready && !reply_valid;
 
-   // led follows the cursor blink
+   assign cursor_blink_on = cursor_blink ? raw_cursor_blink_on : 1'b1;
+
+   // led follows the effective cursor state
    assign led = cursor_blink_on;
 
    keyboard keyboard(.clk(clk),
@@ -75,7 +80,7 @@ module vt52 (
              .tick(vblank),
              .x(cursor_x),
              .y(cursor_y),
-             .blink_on(cursor_blink_on),
+             .blink_on(raw_cursor_blink_on),
              .new_x(new_cursor_x),
              .new_y(new_cursor_y),
              .wen(new_cursor_wen)
@@ -168,7 +173,7 @@ module vt52 (
                      .ADDR_BITS(ADDR_BITS))
       command_handler(.clk(clk),
                       .reset(~pll_lock),
-                      .data(rx_data),
+                      .data(bits_per_char ? {1'b0, rx_data[6:0]} : rx_data),
                       .valid(rx_valid),
                       .ready(rx_ready),
                       .reply_data(reply_data),

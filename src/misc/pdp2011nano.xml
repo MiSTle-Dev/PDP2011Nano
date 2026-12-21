@@ -66,7 +66,7 @@
 	<listentry label="Underline" value="0"/>
 	<listentry label="Block" value="1"/>
       </list>
-      <list label="Cursor blink:" id="I" default="0">
+      <list label="Cursor blink:" id="I" default="1">
 	<listentry label="Off" value="0"/>
 	<listentry label="On" value="1"/>
       </list>
@@ -83,6 +83,14 @@
       <list label="Boot rom:" id="$" default="0">
 	<listentry label="PDP2011" value="0"/>
 	<listentry label="ODT" value="1"/>
+      </list>
+      <list label="Memory:" id="0" default="0">
+	<listentry label="4MB" value="0"/>
+	<listentry label="1MB" value="1"/>
+      </list>
+      <list label="Bits per char:" id="1" default="0">
+	<listentry label="8" value="0"/>
+	<listentry label="7" value="1"/>
       </list>
     <button label="Reset" action="reset_hide"/>
     </menu>

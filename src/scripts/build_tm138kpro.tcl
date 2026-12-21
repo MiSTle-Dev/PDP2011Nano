@@ -116,14 +116,17 @@ set_option -use_jtag_as_gpio 1
 set_option -use_mode_as_gpio 0
 set_option -rw_check_on_ram 0
 set_option -user_code 00000001
-set_option -bit_compress 0
+set_option -bit_compress 1
 set_option -ireg_in_iob 1
 set_option -oreg_in_iob 1
 set_option -ioreg_in_iob 1
-set_option -enable_dsrm 1
+#set_option -enable_dsrm 1
 set_option -place_option 2
-set_option -replicate_resources 1
 set_option -route_option 1
 set_option -bit_incl_bsram_init 1
+set_option -vccx 1.8
+#set_option -replicate_resources 1
+set_option -gen_text_timing_rpt 1
+#set_option -map_option 1
 
 run all

@@ -16,8 +16,6 @@
 
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
-use IEEE.STD_LOGIC_ARITH.ALL;
-use IEEE.STD_LOGIC_UNSIGNED.ALL;
 
 entity sdram is
    generic(
@@ -41,6 +39,7 @@ entity sdram is
       dram_cas_n : out std_logic;
       dram_we_n : out std_logic;
       dram_cs_n : out std_logic;
+      dram_cs_n_neo : out std_logic;
       dram_clk : out std_logic;
       dram_cke : out std_logic;
       
@@ -149,6 +148,7 @@ begin
          if reset = '1' then
             dram_fsm <= dram_init;
             dram_cs_n <= '0';
+            dram_cs_n_neo <= '0';
             dram_ras_n <= '1';
             dram_cas_n <= '1';
             dram_we_n <= '1';
@@ -158,7 +158,7 @@ begin
 
             cpuclk <= '0';
             cpureset <= '1';
-            cpuresetlength <= 126;
+            cpuresetlength <= 63;
             dram_refresh_count <= 1;
          else
 
@@ -166,6 +166,7 @@ begin
 
                when dram_init =>
                   dram_cs_n <= '0';
+                  dram_cs_n_neo <= '0';
                   dram_ras_n <= '1';
                   dram_cas_n <= '1';
                   dram_we_n <= '1';
@@ -175,12 +176,13 @@ begin
                   O_sdram_ba <= "00";
 
                   cpureset <= '1';
-                  cpuresetlength <= 126;
+                  cpuresetlength <= 63;
                   dram_counter <= 32767;
                   dram_fsm <= dram_poweron;
 
                when dram_poweron =>
                   dram_cs_n <= '0';
+                  dram_cs_n_neo <= '0';
                   dram_ras_n <= '1';
                   dram_cas_n <= '1';
                   dram_we_n <= '1';
@@ -197,6 +199,7 @@ begin
 
                when dram_pwron_pre =>
                   dram_cs_n <= '0';
+                  dram_cs_n_neo <= '0';
                   dram_ras_n <= '0';
                   dram_cas_n <= '1';
                   dram_we_n <= '0';
@@ -211,6 +214,7 @@ begin
 
                when dram_pwron_prew =>
                   dram_cs_n <= '1';
+                  dram_cs_n_neo <= '1';
                   if dram_wait = 0 then
                      dram_fsm <= dram_pwron_ref;
                      dram_counter <= 20;
@@ -220,6 +224,7 @@ begin
 
                when dram_pwron_ref =>
                   dram_cs_n <= '0';
+                  dram_cs_n_neo <= '0';
                   dram_ras_n <= '0';
                   dram_cas_n <= '0';
                   dram_we_n <= '1';
@@ -233,6 +238,7 @@ begin
 
                when dram_pwron_refw =>
                   dram_cs_n <= '1';
+                  dram_cs_n_neo <= '1';
                   if dram_wait = 0 then
                      if dram_counter = 0 then
                         dram_fsm <= dram_pwron_mrs;
@@ -246,6 +252,7 @@ begin
 
                when dram_pwron_mrs =>
                   dram_cs_n <= '0';
+                  dram_cs_n_neo <= '0';
                   dram_ras_n <= '0';
                   dram_cas_n <= '0';
                   dram_we_n <= '0';
@@ -263,6 +270,7 @@ begin
 
                when dram_pwron_mrsw =>
                   dram_cs_n <= '1';
+                  dram_cs_n_neo <= '1';
                   if dram_wait = 0 then
                      dram_fsm <= dram_idle;
                   else
@@ -271,6 +279,7 @@ begin
 
                when dram_idle =>
                   dram_cs_n <= '1';
+                  dram_cs_n_neo <= '1';
                   dram_ras_n <= '1';
                   dram_cas_n <= '1';
                   dram_we_n <= '1';
@@ -290,7 +299,7 @@ begin
                      cpuresetlength <= cpuresetlength - 1;
                   end if;
                   if ext_reset = '1' then
-                     cpuresetlength <= 126;
+                     cpuresetlength <= 63;
                      cpureset <= '1';
                   end if;
 
@@ -309,6 +318,7 @@ begin
                         if dram_refresh_count = 0 then
                            -- auto refresh command
                            dram_cs_n <= '0';
+                           dram_cs_n_neo <= '0';
                            dram_ras_n <= '0';
                            dram_cas_n <= '0';
                            dram_we_n <= '1';
@@ -325,6 +335,7 @@ begin
                         if control_dati = '1' then
                            -- activate command
                            dram_cs_n <= '0';
+                           dram_cs_n_neo <= '0';
                            dram_ras_n <= '0';
                            dram_cas_n <= '1';
                            dram_we_n <= '1';
@@ -340,6 +351,7 @@ begin
                         if control_dato = '1' then
                            -- activate command
                            dram_cs_n <= '0';
+                           dram_cs_n_neo <= '0';
                            dram_ras_n <= '0';
                            dram_cas_n <= '1';
                            dram_we_n <= '1';
@@ -365,6 +377,7 @@ begin
                   if dram_access = '1' and control_dati = '1' then
                      -- reada command
                      dram_cs_n <= '0';
+                     dram_cs_n_neo <= '0';
                      dram_ras_n <= '1';
                      dram_cas_n <= '0';
                      dram_we_n <= '1';
@@ -378,6 +391,7 @@ begin
                   if dram_access = '1' and control_dato = '1' then
                      -- writea command
                      dram_cs_n <= '0';
+                     dram_cs_n_neo <= '0';
                      dram_ras_n <= '1';
                      dram_cas_n <= '0';
                      dram_we_n <= '0';
@@ -392,6 +406,7 @@ begin
                when dram_c4 =>
                   -- read/write, t4-t5 - set nop command and deselect
                   dram_cs_n <= '0';
+                  dram_cs_n_neo <= '1';
                   dram_ras_n <= '1';
                   dram_cas_n <= '1';
                   dram_we_n <= '1';

@@ -41,6 +41,8 @@ entity top is
       modelcode      : in integer range 0 to 255;
 		serial_console : in std_logic;
       system_bootrom : in std_logic;
+      memory         : in std_logic;
+      bits_per_char  : in std_logic;
       have_rk        : in integer range 0 to 1;
       have_rl        : in integer range 0 to 1;
       have_rh        : in integer range 0 to 1;
@@ -196,6 +198,7 @@ signal cons_reset : std_logic;
 signal ext_reset_s1 : std_logic := '1';
 signal ext_reset_s2 : std_logic := '1';
 signal mmu_ready : std_logic;
+signal mmu_ready_r : std_logic := '0';
 
 begin
 
@@ -218,7 +221,7 @@ begin
    port map(
       modelcode => modelcode,  -- 24,45,70,94...
       bootrom => bootrom_sel,
-      lookup_clk => clk_50,
+      lookup_clk => clk_100,
       sdcard_clk => clk_25,
       mmu_ready => mmu_ready,
 
@@ -325,6 +328,17 @@ begin
       clk => cpuclk
    );
 
+   -- The memory controller sees "ready" one clk_100 cycle after the MMU says
+   -- it. This ends the lookup's compare at a register, and means the address and
+   -- protection signals are at least two cycles old when the controller first
+   -- acts on them (pdp11nano.sdc relies on this).
+   mmu_ready_register : process(clk_100)
+   begin
+      if rising_edge(clk_100) then
+         mmu_ready_r <= mmu_ready;
+      end if;
+   end process;
+
    sdram0: entity work.sdram
    generic map(
       sdram_data_width => sdram_data_width
@@ -337,7 +351,7 @@ begin
       control_dato => control_dato,
       control_datob => control_datob,
       dram_match => dram_match,
-      mmu_ready => mmu_ready,
+      mmu_ready => mmu_ready_r,
 
       dram_addr => dram_addr,
       dram_dq => dram_dq,
@@ -435,7 +449,7 @@ begin
       have_act => have_act,     --Screen activity
 
       cpuclk => cpuclk,
-      lookup_clk => clk_50,
+      lookup_clk => clk_100,
       clk50mhz => clk_50,
       reset => vtreset 
    );
@@ -454,13 +468,15 @@ begin
       hblank      => vga_hblank,
       video       => vga_fb,
       led         => open,
+      cursor_blink => vga_cursor_blink,
+      bits_per_char => bits_per_char,
       usb_kbd     => usb_kbd,
       kbd_strobe  => kbd_strobe,
       rxd         => vtrx,
       txd         => vttx
    );
 
-   vga_ht <= '1';
+   vga_ht <= '0';
   end generate;
 
    vtrx <= txtx0;
@@ -475,7 +491,12 @@ begin
 
    greenled  <= '0';
 
-	dram_match <= '1' when addr(21 downto 18) /= "1111" else '0';
+   -- memory='0': expose 4 MB minus the top 256 KB of SDRAM.
+   -- memory='1': expose only the first 1 MB.
+   dram_match <= '1'
+      when (memory = '0' and addr(21 downto 18) /= "1111")
+        or (memory = '1' and addr(21 downto 20) = "00")
+      else '0';
 
 end implementation;
 
