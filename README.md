@@ -52,7 +52,10 @@ copy the output image to your sdcard.
 
 > [!NOTE]  
 > As described on Sytse van Slooten [www page](https://pdp2011.sytse.net/wordpress/howto/running/) there are some special settings needed for the various OS  
-> Unix V7 requires to set memory limit to 2MB and terminal 7bit characters in OSD, load RL image. After promt type 'boot' and after 2nd promt type ‘rl(0,0)rl2unix’  
+> **Unix V7** requires to set memory limit to 2MB and terminal 7bit characters in OSD, load RL image. After promt type 'boot' and after 2nd promt type ‘rl(0,0)rl2unix’. If you like go on by STRG+D and login with user: root and pw: root  
+
+> [!WARNING]  
+> disks tend to corrupt if PDP isn't shutdown properly by relevant commands like sync, halt , reboot -h
 
 ## feature candidates
 

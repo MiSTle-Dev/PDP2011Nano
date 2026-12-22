@@ -76,7 +76,7 @@ signal dram_bank_addr : std_logic_vector(1 downto 0);
 signal dram_write_data : std_logic_vector(dram_dq'range);
 signal dram_write_dqm : std_logic_vector(dram_dqm'range);
 signal dram_read_data : std_logic_vector(15 downto 0);
-signal cpuresetlength : integer range 0 to 63 := 63;
+signal cpuresetlength : integer range 0 to 126 := 126;
 signal dram_addr_bit1 : std_logic;
 
 signal dram_counter : integer range 0 to 32767;
@@ -172,7 +172,7 @@ begin
 
             cpuclk <= '0';
             cpureset <= '1';
-            cpuresetlength <= 63;
+            cpuresetlength <= 126;
             dram_refresh_count <= 1;
          else
 
@@ -190,7 +190,7 @@ begin
                   O_sdram_ba <= "00";
 
                   cpureset <= '1';
-                  cpuresetlength <= 63;
+                  cpuresetlength <= 126;
                   dram_counter <= 32767;
                   dram_counter_zero <= '0';
                   dram_fsm <= dram_poweron;
@@ -314,7 +314,7 @@ begin
                      cpuresetlength <= cpuresetlength - 1;
                   end if;
                   if ext_reset = '1' then
-                     cpuresetlength <= 63;
+                     cpuresetlength <= 126;
                      cpureset <= '1';
                   end if;
 
@@ -365,20 +365,6 @@ begin
                         dram_dqm <= (others => '0');
 
                         O_sdram_ba <= dram_bank_addr;
-                     end if;
-
-                     if dram_match = '0' or (control_dato = '0' and control_dati = '0') then
-                        -- auto refresh command
-                        if dram_refresh_count = 0 then
-                           dram_cs_n <= '0';
-                           dram_cs_n_neo <= '0';
-                           dram_ras_n <= '0';
-                           dram_cas_n <= '0';
-                           dram_we_n <= '1';
-                           dram_refresh_count <= 255;
-                        else
-                           dram_refresh_count <= dram_refresh_count - 1;
-                        end if;
                      end if;
 
                      dram_fsm <= dram_c7;
@@ -447,16 +433,31 @@ begin
                   dram_fsm <= dram_c12;
 
                when dram_c12 =>
+                  if dram_match = '1' and control_dati = '1' then
+                     dati <= dram_read_data;
+                  end if;
                   dram_fsm <= dram_c13;
 
                when dram_c13 =>
-                  -- read, t5-t6
-                  if dram_match = '1' and control_dati = '1' then
-                     dati <= dram_read_data;
+                  if dram_refresh_count = 0 then
+                     dram_cs_n <= '0';
+                     dram_cs_n_neo <= '0';
+                     dram_ras_n <= '0';
+                     dram_cas_n <= '0';
+                     dram_we_n <= '1';
+                     dram_refresh_count <= 31;
+                  else
+                     dram_refresh_count <= dram_refresh_count - 1;
                   end if;
                   dram_fsm <= dram_c14;
 
                when dram_c14 =>
+                  dram_cs_n <= '1';
+                  dram_cs_n_neo <= '1';
+                  dram_ras_n <= '1';
+                  dram_cas_n <= '1';
+                  dram_we_n <= '1';
+
                   dram_fsm <= dram_c1;
 
                when others =>
