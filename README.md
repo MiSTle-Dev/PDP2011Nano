@@ -10,7 +10,7 @@ PDP2011Nano is a PDP-11 FPGA core for Tang and MiSTle boards, derived from the [
 | [Tang Primer 25K](https://wiki.sipeed.com/hardware/en/tang/tang-primer-25k/primer-25k.html) | [GW5A-25](https://www.gowinsemi.com/en/product/detail/60/) | |
 | [MiSTle-25k](https://github.com/MiSTle-Dev/Boards/tree/main/mistle_gw3a_20) |[GW5A-25](https://www.gowinsemi.com/en/product/detail/60/)||
 | [MiSTle-20k](https://wiki.sipeed.com/nano20k)     | [GW2AR](https://www.gowinsemi.com/en/product/detail/38/)  ||
-| [Tang Mega 138k Pro](https://wiki.sipeed.com/hardware/en/tang/tang-mega-138k/mega-138k-pro.html)|[GW5AST-138](https://www.gowinsemi.com/en/product/detail/60/) ||
+| [Tang Mega 138k Pro](https://wiki.sipeed.com/hardware/en/tang/tang-mega-138k/mega-138k-pro.html)|[GW5AST-138](https://www.gowinsemi.com/en/product/detail/60/) |still unstable|
 | [Tang Mega NEO 60k Dock / Console 60k](https://wiki.sipeed.com/hardware/en/tang/tang-mega-60k/mega-60k.html) | [GW5AT-60](https://www.gowinsemi.com/en/product/detail/60/) |internal BL616 only|
 
 This project relies on an MPU connected to the FPGA (onboard BL616 or an external one). See the [MiSTle-Dev wiki](https://github.com/MiSTle-Dev/.github/wiki) for details.  
@@ -33,8 +33,28 @@ The original pdp2011 VHDL code is copyright © 2008–2025 [Sytse van Slooten](h
 
 * Because of FPGA resource limits there is support for VT52 terminal only. VT100/105 terminal is not available
 
+## Hints for booting disks
+
+The size of the .dsk image file is a good clue of what image type you’re looking at:
+
+* 2.5Mb is RK05  
+* 10Mb is RL02 – or 20Mb if the image has been sdfmt’ed already  
+* 170Mb is RP06  
+
+To use RL images, you must first reformat the image with the sdfmt utility – this will copy the RL image in chunks of 256 bytes, and insert 256 bytes padding after each of those chunks. This is required because the sd controller work only with 512 byte ‘sectors’, but the RL disk has 256 byte sectors – if you forget to do this, the image will not be readable by the controller, and you’ll not be able to boot from it.  
+
+The sdfmt utility works as follows:
+
+```bash
+sdfmt -i ./input image -o ./reformatted output image  
+```
+copy the output image to your sdcard.  
+
+> [!NOTE]  
+> As described on Sytse van Slooten [www page](https://pdp2011.sytse.net/wordpress/howto/running/) there are some special settings needed for the various OS  
+> Unix V7 requires to set memory limit to 2MB and terminal 7bit characters in OSD, load RL image. After promt type 'boot' and after 2nd promt type ‘rl(0,0)rl2unix’  
+
 ## feature candidates
 
-* Paper tape
 * TN20k support for the [MINC Modular Instrument Computer](https://en.wikipedia.org/wiki/MINC-11?action=edit&redlink=1)
 * Networking via an FPGA companion WLAN/LAN modem

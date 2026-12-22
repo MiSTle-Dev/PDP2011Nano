@@ -492,10 +492,10 @@ begin
    greenled  <= '0';
 
    -- memory='0': expose 4 MB minus the top 256 KB of SDRAM.
-   -- memory='1': expose only the first 1 MB.
+   -- memory='1': expose only 2 MB.
    dram_match <= '1'
       when (memory = '0' and addr(21 downto 18) /= "1111")
-        or (memory = '1' and addr(21 downto 20) = "00")
+        or (memory = '1' and addr(21) = '0')
       else '0';
 
 end implementation;

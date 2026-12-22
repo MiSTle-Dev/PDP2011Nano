@@ -50,7 +50,7 @@
   
   <menu label="PDP2011Nano">
     <menu label="System">
-      <list label="PDP-11 Model" id="M" default="0">
+      <list label="PDP-11 Model" id="M" default="3">
 	<listentry label="20" value="0"/>
 	<listentry label="34" value="1"/>
 	<listentry label="44" value="2"/>
@@ -86,7 +86,7 @@
       </list>
       <list label="Memory:" id="0" default="0">
 	<listentry label="4MB" value="0"/>
-	<listentry label="1MB" value="1"/>
+	<listentry label="2MB" value="1"/>
       </list>
       <list label="Bits per char:" id="1" default="0">
 	<listentry label="8" value="0"/>
