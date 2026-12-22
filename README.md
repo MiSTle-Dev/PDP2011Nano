@@ -35,6 +35,12 @@ The original pdp2011 VHDL code is copyright © 2008–2025 [Sytse van Slooten](h
 
 ## Hints for booting disks
 
+All RK, RL, RH and TM03 controllers are present regardless of mounted images.
+Mount the image and select its controller under Storage → Boot device, then
+reset. The PDP2011 boot ROM attempts the selected device; it does not
+automatically choose a mounted image. SD requests for an unmounted image are blocked; a pending request can resume
+after an image is mounted, so reset before replacing media.
+
 The size of the .dsk image file is a good clue of what image type you’re looking at:
 
 * 2.5Mb is RK05  

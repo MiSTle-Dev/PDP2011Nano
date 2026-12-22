@@ -97,7 +97,7 @@
     <menu label="Storage">
       <fileselector label="Mount RK:" ext="dsk" index="0"/>
       <fileselector label="Mount RL:" ext="dsk" index="1"/>
-      <fileselector label="Mount RH: RM/RP" ext="dsk" index="2"/>
+      <fileselector label="Mount RH70: RP/RM" ext="dsk" index="2"/>
       <fileselector label="Mount TU:" ext="tap" index="3"/>
       <list label="RH Type:" id=")" default="6">
 	<listentry label="RM06" value="1"/>
@@ -107,6 +107,12 @@
 	<listentry label="RM05" value="5"/>
 	<listentry label="RP06" value="6"/>
 	<listentry label="RP07" value="7"/>
+      </list>
+      <list label="Boot device:" id="2" default="0">
+	<listentry label="RK11" value="0"/>
+	<listentry label="RL11" value="1"/>
+	<listentry label="RH70 RP/RM" value="2"/>
+	<listentry label="TU tape" value="3"/>
       </list>
     <button label="Reset" action="reset_hide"/>
     </menu>

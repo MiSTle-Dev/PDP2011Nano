@@ -310,6 +310,7 @@ component unibus is
 
 -- boot rom selection
       bootrom : in integer range 0 to 3 := boot_pdp2011;             -- select boot roms
+      boot_device : in std_logic_vector(2 downto 0) := "000";
 
 -- clocks and reset
       clk : in std_logic;                                            -- cpu clock
@@ -673,6 +674,7 @@ component m9312h_pdp2011 is
       bus_control_dati : in std_logic;
 
       have_m9312h_pdp2011 : in integer range 0 to 1 := 0;
+      boot_device : in std_logic_vector(2 downto 0) := "000";
 
       clk : in std_logic
    );

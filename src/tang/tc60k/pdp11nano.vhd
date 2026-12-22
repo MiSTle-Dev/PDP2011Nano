@@ -102,6 +102,8 @@ signal sd_rd_data     : std_logic_vector(7 downto 0);
 signal sd_wr_data     : std_logic_vector(7 downto 0);
 signal sd_img_size    : std_logic_vector(31 downto 0);
 signal sd_img_mounted : std_logic_vector(7 downto 0);
+signal img_present    : std_logic_vector(7 downto 0) := (others => '0');
+signal sd_filtered_req : sd_filtered_req_t;
 signal sd_rd          : std_logic_vector(7 downto 0);
 signal sd_wr          : std_logic_vector(7 downto 0);
 signal sd_rsrc        : std_logic_vector(2 downto 0);
@@ -109,7 +111,6 @@ signal sd_core_busy   : std_logic;
 signal sd_card_ready  : std_logic;
 signal sd_wr_err      : std_logic;
 -- slot 0: RK11, slot 1: RL11, slot 2: RH11, slot 3: TM03
-type sd_req_array_t is array (0 to 3) of sd_req_t;
 type sd_rsp_array_t is array (0 to 3) of sd_rsp_t;
 signal disk_req : sd_req_array_t;
 signal disk_rsp : sd_rsp_array_t;
@@ -123,17 +124,8 @@ signal cpu_reset : std_logic;
 signal cpu_reset_s1 : std_logic := '1';
 signal cpu_reset_s2 : std_logic := '1';
 signal spi_ext    : std_logic;
-signal vsd_sel_rk : std_logic := '0';
-signal vsd_sel_rl : std_logic := '0';
-signal vsd_sel_rh : std_logic := '0';
-signal vsd_sel_tm : std_logic := '0';
-signal have_rk    : integer := 0;
-signal have_rl    : integer := 0;
-signal have_rh    : integer := 0;
-signal have_tm    : integer := 0;
 signal modelcode  : integer;
 signal system_cpu : std_logic_vector(2 downto 0);
-signal img_present : std_logic_vector(7 downto 0) := (others => '0');
 signal boot_button_detected : std_logic := '1';
 signal btn_captured : std_logic := '0';
 signal vga_fb     : std_logic;
@@ -157,6 +149,7 @@ attribute syn_preserve of boot_button_detected : signal is 1;
 attribute syn_preserve of spi_ext : signal is 1;
 signal system_memory : std_logic;
 signal system_bits_per_char : std_logic;
+signal system_boot_device : std_logic_vector(2 downto 0);
 
 component CLKDIV
     generic (
@@ -304,6 +297,7 @@ module_inst: entity work.sysctrl
   system_bootrom       => system_bootrom,
   system_memory        => system_memory,
   system_bits_per_char  => system_bits_per_char,
+  system_boot_device   => system_boot_device,
 
   -- port io (used to expose rs232)
   port_status         => (others=>'0'),
@@ -387,7 +381,7 @@ sd_card_inst: entity work.sd_card
 
     -- output file/image information. Image size is e.g. used by fdc to 
     -- translate between sector/track/side and lba sector
-    image_size(31 downto 0)      => sd_img_size, -- length of image file
+    image_size      => sd_img_size,
     image_mounted   => sd_img_mounted,
 
     -- user read sector command interface (sync with clk)
@@ -410,22 +404,25 @@ sd_card_inst: entity work.sd_card
     outbyte         => sd_rd_data         -- a byte of sector content
 );
 
+process(clk_pixel)
+begin
+    if rising_edge(clk_pixel) then
+        if pll_lock = '0' then
+            img_present <= (others => '0');
+        else
+            img_present <= sd_update_mounted(img_present, sd_img_mounted, sd_img_size);
+        end if;
+    end if;
+end process;
+
+sd_filtered_req <= sd_filter_requests(disk_req, img_present);
+sd_rd <= sd_filtered_req.rstart;
+sd_wr <= sd_filtered_req.wstart;
+sd_lba <= sd_filtered_req.sector;
+
 process(all)
     variable slot_hit : std_logic;
 begin
-    sd_rd <= (others => '0');
-    sd_wr <= (others => '0');
-    sd_lba <= (others => '0');
-    for i in 0 to 3 loop
-        sd_rd(i) <= disk_req(i).rstart;
-        sd_wr(i) <= disk_req(i).wstart;
-    end loop;
-    for i in 3 downto 0 loop
-        if disk_req(i).rstart = '1' or disk_req(i).wstart = '1' then
-            sd_lba <= disk_req(i).sector;
-        end if;
-    end loop;
-
     sd_wr_data <= disk_req(conv_integer(sd_rsrc(1 downto 0))).wbyte;
 
     for i in 0 to 3 loop
@@ -452,43 +449,6 @@ begin
         cpu_reset_s2 <= cpu_reset_s1;
     end if;
 end process;
-
-process (clk_pixel)
-begin
-    if rising_edge(clk_pixel) then
-        for i in 0 to 7 loop
-            if sd_img_mounted(i) = '1' then
-                if sd_img_size /= (sd_img_size'range => '0') then
-                    img_present(i) <= '1';
-                else
-                    img_present(i) <= '0';
-                end if;
-            end if;
-        end loop;
-    end if;
-end process;
-
-process(clk_pixel)
-begin
-   if rising_edge(clk_pixel) then
-      if pll_lock = '0' then
-         vsd_sel_rk <= '0';
-         vsd_sel_rl <= '0';
-         vsd_sel_rh <= '0';
-         vsd_sel_tm <= '0';
-      else
-         vsd_sel_rk <= img_present(0);
-         vsd_sel_rl <= img_present(1);
-         vsd_sel_rh <= img_present(2);
-         vsd_sel_tm <= img_present(3);
-      end if;
-   end if;
-end process;
-
-have_rk <= 1 when vsd_sel_rk = '1' else 0;
-have_rl <= 1 when vsd_sel_rl = '1' else 0;
-have_rh <= 1 when vsd_sel_rh = '1' else 0; 
-have_tm <= 1 when vsd_sel_tm = '1' else 0; 
 
 modelcode <= 20 when system_cpu = "000" else
              34 when system_cpu = "001" else
@@ -520,12 +480,13 @@ pdp11_inst: entity work.top
     modelcode      => modelcode,
     serial_console => system_console,
     system_bootrom => system_bootrom,
+    system_boot_device => system_boot_device,
     memory         => system_memory,
     bits_per_char  => system_bits_per_char,
-    have_rk        => have_rk,
-    have_rl        => have_rl,
-    have_rh        => have_rh,
-    have_tm        => have_tm,
+    have_rk        => 1,
+    have_rl        => 1,
+    have_rh        => 1,
+    have_tm        => 1,
     have_xu        => 0,
     rx1            => uart_rx_int, --USB-C BL616 UART PiPico / M0S Dock
     tx1            => uart_tx, --USB-C BL616 UART PiPico / M0S Dock

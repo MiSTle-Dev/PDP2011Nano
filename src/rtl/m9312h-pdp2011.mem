@@ -30,6 +30,7 @@ entity m9312h_pdp2011 is
       bus_control_dati : in std_logic;
 
       have_m9312h_pdp2011 : in integer range 0 to 1 := 0;
+      boot_device : in std_logic_vector(2 downto 0) := "000";
 
       clk : in std_logic
    );
@@ -51,8 +52,20 @@ begin
    process(clk, base_addr_match)
    begin
       if rising_edge(clk) then
-         bus_dati(7 downto 0) <= meme(conv_integer(bus_addr(8 downto 1)));
-         bus_dati(15 downto 8) <= memo(conv_integer(bus_addr(8 downto 1)));
+         -- 173016 is the immediate bootdev table pointer in the boot program.
+         -- Each table entry is three words; invalid selections point to bootend.
+         if bus_addr(8 downto 1) = conv_std_logic_vector(7, 8) then
+            case boot_device is
+               when "000" => bus_dati <= memo(7) & meme(7);
+               when "001" => bus_dati <= (memo(7) & meme(7)) + 6;
+               when "010" => bus_dati <= (memo(7) & meme(7)) + 12;
+               when "011" => bus_dati <= (memo(7) & meme(7)) + 18;
+               when others => bus_dati <= (memo(7) & meme(7)) + 24;
+            end case;
+         else
+            bus_dati(7 downto 0) <= meme(conv_integer(bus_addr(8 downto 1)));
+            bus_dati(15 downto 8) <= memo(conv_integer(bus_addr(8 downto 1)));
+         end if;
       end if;
    end process;
 
