@@ -88,16 +88,21 @@
 	<listentry label="4MB" value="0"/>
 	<listentry label="2MB" value="1"/>
       </list>
-      <list label="Bits per char:" id="1" default="0">
-	<listentry label="8" value="0"/>
-	<listentry label="7" value="1"/>
+      <list label="Bits per char:" id="1" default="1">
+	<listentry label="7" value="0"/>
+	<listentry label="8" value="1"/>
+      </list>
+	<list label="Line clock" id="3" default="1">
+	  <listentry label="50 Hz" value="0"/>
+	  <listentry label="60 Hz" value="1"/>
+	  <listentry label="800 Hz" value="2"/>
       </list>
     <button label="Reset" action="reset_hide"/>
     </menu>
     <menu label="Storage">
       <fileselector label="Mount RK:" ext="dsk" index="0"/>
       <fileselector label="Mount RL:" ext="dsk" index="1"/>
-      <fileselector label="Mount RH: RM/RP" ext="dsk" index="2"/>
+      <fileselector label="Mount RH70: RP/RM" ext="dsk" index="2"/>
       <fileselector label="Mount TU:" ext="tap" index="3"/>
       <list label="RH Type:" id=")" default="6">
 	<listentry label="RM06" value="1"/>
@@ -107,6 +112,12 @@
 	<listentry label="RM05" value="5"/>
 	<listentry label="RP06" value="6"/>
 	<listentry label="RP07" value="7"/>
+      </list>
+      <list label="Boot device:" id="2" default="0">
+	<listentry label="RK11" value="0"/>
+	<listentry label="RL11" value="1"/>
+	<listentry label="RH70 RP/RM" value="2"/>
+	<listentry label="TU tape" value="3"/>
       </list>
     <button label="Reset" action="reset_hide"/>
     </menu>

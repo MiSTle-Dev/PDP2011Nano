@@ -41,6 +41,8 @@ entity top is
       modelcode      : in integer range 0 to 255;
 		serial_console : in std_logic;
       system_bootrom : in std_logic;
+      system_boot_device : in std_logic_vector(2 downto 0) := "000";
+      line_clock     : in std_logic_vector(1 downto 0) := "01";
       memory         : in std_logic;
       bits_per_char  : in std_logic;
       have_rk        : in integer range 0 to 1;
@@ -125,6 +127,8 @@ entity top is
    architecture implementation of top is
 
 signal bootrom_sel : integer range 0 to 3;
+signal kw11l_sel : integer range 50 to 800;
+signal boot_device_meta, boot_device_sync : std_logic_vector(2 downto 0) := "000";
 signal cpuclk : std_logic;
 signal cpureset : std_logic := '1';
 
@@ -199,10 +203,27 @@ signal ext_reset_s1 : std_logic := '1';
 signal ext_reset_s2 : std_logic := '1';
 signal mmu_ready : std_logic;
 signal mmu_ready_r : std_logic := '0';
+signal kl0_force7bit_sel : integer range 0 to 1;
 
 begin
 
    bootrom_sel <= boot_odt when system_bootrom = '1' else boot_pdp2011;
+
+   with line_clock select kw11l_sel <=
+      50  when "00",
+      60  when "01",
+      800 when "10",
+      60  when others;
+
+   kl0_force7bit_sel <= 1 when bits_per_char = '1' else 0;
+
+   process(cpuclk)
+   begin
+      if rising_edge(cpuclk) then
+         boot_device_meta <= system_boot_device;
+         boot_device_sync <= boot_device_meta;
+      end if;
+   end process;
 
    ext_reset_sync : process(clk_100)
    begin
@@ -221,6 +242,8 @@ begin
    port map(
       modelcode => modelcode,  -- 24,45,70,94...
       bootrom => bootrom_sel,
+      boot_device => boot_device_sync,
+      kw11l_hz => kw11l_sel,
       lookup_clk => clk_100,
       sdcard_clk => clk_25,
       mmu_ready => mmu_ready,
@@ -231,7 +254,7 @@ begin
 		cts0=> ctscts0,
 		rts0=> rtsrts0,
 		kl0_bps => 19200,
-      kl0_force7bit => 0,
+      kl0_force7bit => kl0_force7bit_sel,
 		kl0_rtscts => 0,
 
       tx1 => txtx1,
@@ -469,7 +492,7 @@ begin
       video       => vga_fb,
       led         => open,
       cursor_blink => vga_cursor_blink,
-      bits_per_char => bits_per_char,
+      bits_per_char => '0', -- default 8 bit
       usb_kbd     => usb_kbd,
       kbd_strobe  => kbd_strobe,
       rxd         => vtrx,
