@@ -88,9 +88,14 @@
 	<listentry label="4MB" value="0"/>
 	<listentry label="2MB" value="1"/>
       </list>
-      <list label="Bits per char:" id="1" default="0">
-	<listentry label="8" value="0"/>
-	<listentry label="7" value="1"/>
+      <list label="Bits per char:" id="1" default="1">
+	<listentry label="7" value="0"/>
+	<listentry label="8" value="1"/>
+      </list>
+	<list label="Line clock" id="3" default="1">
+	  <listentry label="50 Hz" value="0"/>
+	  <listentry label="60 Hz" value="1"/>
+	  <listentry label="800 Hz" value="2"/>
       </list>
     <button label="Reset" action="reset_hide"/>
     </menu>

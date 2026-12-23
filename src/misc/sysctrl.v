@@ -51,7 +51,8 @@ module sysctrl (
   output reg        system_bootrom,
   output reg        system_memory,
   output reg        system_bits_per_char,
-  output reg [2:0]  system_boot_device
+  output reg [2:0]  system_boot_device,
+  output reg [1:0]  system_line_clock
 );
 
 reg [3:0] state;
@@ -123,6 +124,7 @@ always @(posedge clk) begin
       system_memory <= 1'b0;  // default to 4MB
       system_bits_per_char <= 1'b0;  // default to 8 bits per char
       system_boot_device <= 3'd0;
+      system_line_clock <= 2'd1;  // default to 60 Hz
    end else begin // if (reset)
       //  bring button state into local clock domain
       buttonsD <= buttons;
@@ -207,6 +209,7 @@ always @(posedge clk) begin
                     if(id == "0") system_memory <= data_in[0];
                     if(id == "1") system_bits_per_char <= data_in[0];
                     if(id == "2") system_boot_device <= data_in[2:0];
+                    if(id == "3") system_line_clock <= data_in[1:0];
                 end
             end
 

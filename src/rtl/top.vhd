@@ -42,6 +42,7 @@ entity top is
 		serial_console : in std_logic;
       system_bootrom : in std_logic;
       system_boot_device : in std_logic_vector(2 downto 0) := "000";
+      line_clock     : in std_logic_vector(1 downto 0) := "01";
       memory         : in std_logic;
       bits_per_char  : in std_logic;
       have_rk        : in integer range 0 to 1;
@@ -126,6 +127,7 @@ entity top is
    architecture implementation of top is
 
 signal bootrom_sel : integer range 0 to 3;
+signal kw11l_sel : integer range 50 to 800;
 signal boot_device_meta, boot_device_sync : std_logic_vector(2 downto 0) := "000";
 signal cpuclk : std_logic;
 signal cpureset : std_logic := '1';
@@ -206,6 +208,12 @@ begin
 
    bootrom_sel <= boot_odt when system_bootrom = '1' else boot_pdp2011;
 
+   with line_clock select kw11l_sel <=
+      50  when "00",
+      60  when "01",
+      800 when "10",
+      60  when others;
+
    process(cpuclk)
    begin
       if rising_edge(cpuclk) then
@@ -232,6 +240,7 @@ begin
       modelcode => modelcode,  -- 24,45,70,94...
       bootrom => bootrom_sel,
       boot_device => boot_device_sync,
+      kw11l_hz => kw11l_sel,
       lookup_clk => clk_100,
       sdcard_clk => clk_25,
       mmu_ready => mmu_ready,

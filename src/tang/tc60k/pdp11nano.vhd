@@ -150,6 +150,7 @@ attribute syn_preserve of spi_ext : signal is 1;
 signal system_memory : std_logic;
 signal system_bits_per_char : std_logic;
 signal system_boot_device : std_logic_vector(2 downto 0);
+signal system_line_clock : std_logic_vector(1 downto 0);
 
 component CLKDIV
     generic (
@@ -298,6 +299,7 @@ module_inst: entity work.sysctrl
   system_memory        => system_memory,
   system_bits_per_char  => system_bits_per_char,
   system_boot_device   => system_boot_device,
+  system_line_clock    => system_line_clock,
 
   -- port io (used to expose rs232)
   port_status         => (others=>'0'),
@@ -483,6 +485,7 @@ pdp11_inst: entity work.top
     system_boot_device => system_boot_device,
     memory         => system_memory,
     bits_per_char  => system_bits_per_char,
+    line_clock     => system_line_clock,
     have_rk        => 1,
     have_rl        => 1,
     have_rh        => 1,
