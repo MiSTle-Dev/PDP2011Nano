@@ -56,12 +56,14 @@ sdfmt -i ./input image -o ./reformatted output image
 ```
 copy the output image to your sdcard.  
 
+> [!WARNING]  
+> Disks tend to get corrupted if PDP isn't shutdown properly by relevant commands like sync, halt, reboot -h
+
 > [!NOTE]  
 > As described on Sytse van Slooten [www page](https://pdp2011.sytse.net/wordpress/howto/running/) there are some special settings needed for the various OS  
-> **Unix V7** requires to set memory limit to 2MB and terminal 7bit characters in OSD, load RL image. After promt type 'boot' and after 2nd promt type ‘rl(0,0)rl2unix’. If you like go on by STRG+D and login with user: root and pw: root  
+> **Unix V7** depending on disk image it might require setting PDP type to 45 also might require limit memory to 2MB and also might require limit terminal to 7bit characters in OSD. Load RL image. After promt type 'boot' and after 2nd promt type ‘rl(0,0)rl2unix’.
 
-> [!WARNING]  
-> disks tend to corrupt if PDP isn't shutdown properly by relevant commands like sync, halt , reboot -h
+
 
 ## feature candidates
 

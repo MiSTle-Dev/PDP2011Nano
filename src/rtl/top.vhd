@@ -203,6 +203,7 @@ signal ext_reset_s1 : std_logic := '1';
 signal ext_reset_s2 : std_logic := '1';
 signal mmu_ready : std_logic;
 signal mmu_ready_r : std_logic := '0';
+signal kl0_force7bit_sel : integer range 0 to 1;
 
 begin
 
@@ -213,6 +214,8 @@ begin
       60  when "01",
       800 when "10",
       60  when others;
+
+   kl0_force7bit_sel <= 1 when bits_per_char = '1' else 0;
 
    process(cpuclk)
    begin
@@ -251,7 +254,7 @@ begin
 		cts0=> ctscts0,
 		rts0=> rtsrts0,
 		kl0_bps => 19200,
-      kl0_force7bit => 0,
+      kl0_force7bit => kl0_force7bit_sel,
 		kl0_rtscts => 0,
 
       tx1 => txtx1,
@@ -489,7 +492,7 @@ begin
       video       => vga_fb,
       led         => open,
       cursor_blink => vga_cursor_blink,
-      bits_per_char => bits_per_char,
+      bits_per_char => '0', -- default 8 bit
       usb_kbd     => usb_kbd,
       kbd_strobe  => kbd_strobe,
       rxd         => vtrx,
