@@ -43,17 +43,18 @@ after an image is mounted, so reset before replacing media.
 
 The size of the .dsk image file is a good clue of what image type you’re looking at:
 
-* 2.5Mb is RK05  
-* 10Mb is RL02 – or 20Mb if the image has been sdfmt’ed already  
-* 170Mb is RP06  
+* 2.5MB is RK05  
+* 10MB is RL02 – or 20MB if the image has been sdfmt’ed already  
+* 170MB is RP06  
 
-To use RL images, you must first reformat the image with the sdfmt utility – this will copy the RL image in chunks of 256 bytes, and insert 256 bytes padding after each of those chunks. This is required because the sd controller work only with 512 byte ‘sectors’, but the RL disk has 256 byte sectors – if you forget to do this, the image will not be readable by the controller, and you’ll not be able to boot from it.  
+To use RL images (10MB), you must first reformat the image with the sdfmt utility – this will copy the RL image in chunks of 256 bytes, and insert 256 bytes padding after each of those chunks. This is required because the sd controller work only with 512 byte ‘sectors’, but the RL disk has 256 byte sectors – if you forget to do this, the image will not be readable by the controller, and you’ll not be able to boot from it.  
 
 The sdfmt utility works as follows:
 
 ```bash
-sdfmt -i ./input image -o ./reformatted output image  
+./sdfmt -i ./input image -o ./reformatted output image  
 ```
+
 copy the output image to your sdcard.  
 
 > [!WARNING]  
@@ -63,7 +64,22 @@ copy the output image to your sdcard.
 > As described on Sytse van Slooten [www page](https://pdp2011.sytse.net/wordpress/howto/running/) there are some special settings needed for the various OS  
 > **Unix V7** depending on disk image it might require setting PDP type to 45 also might require limit memory to 2MB and also might require limit terminal to 7bit characters in OSD. Load RL image. After promt type 'boot' and after 2nd promt type ‘rl(0,0)rl2unix’.
 
+## combine several RK11 disks into a single drive image
 
+rk0.dsk need to be the operating system disk e.g.RT-11
+rk1.dsk, rk2.dsk are the 2nd drive and 3rd drive 
+
+truncate -s 6291456 combined.dsk
+dd if=rk0.dsk of=combined.dsk bs=512 conv=notrunc
+dd if=rk1.dsk of=combined.dsk bs=512 seek=6144 conv=notrunc
+truncate -s 9437184 combined.dsk
+dd if=rk2.dsk of=combined.dsk bs=512 seek=12288 conv=notrunc
+
+copy combined.dsk to sdcard
+DIR RK1: DIR RK2: etc.
+to start a program RUN RK1:PROGRAM.SAV
+to print on terminal TYPE RK0:TEST.TXT
+to edit on termial EDIT RK0:TEST.TXT or K52 RK0:TEST.TXT
 
 ## feature candidates
 

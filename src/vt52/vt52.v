@@ -49,11 +49,15 @@ module vt52 (
 
    wire [7:0] keyboard_data;
    wire keyboard_valid, keyboard_ready;
+   wire keypad_application_mode;
    wire [7:0] reply_data;
    wire reply_valid, reply_ready;
    wire [7:0] uart_in_data;
    wire uart_in_valid;
    wire uart_in_ready;
+   wire hold_screen;
+   wire scroll_request;
+   wire scroll_full;
 
    assign uart_in_data = reply_valid ? reply_data : keyboard_data;
    assign uart_in_valid = reply_valid || keyboard_valid;
@@ -69,6 +73,9 @@ module vt52 (
                      .reset(~pll_lock),
                      .usb_kbd(usb_kbd),
                      .kbd_strobe(kbd_strobe),
+                     .keypad_application_mode(keypad_application_mode),
+                     .scroll_request(scroll_request),
+                     .scroll_full(scroll_full),
                      .data(keyboard_data),
                      .valid(keyboard_valid),
                      .ready(keyboard_ready)
@@ -179,6 +186,8 @@ module vt52 (
                       .reply_data(reply_data),
                       .reply_valid(reply_valid),
                       .reply_ready(reply_ready),
+                      .scroll_request(scroll_request),
+                      .scroll_full(scroll_full),
                       .graphic_mode(graphic_mode),
                       .new_first_char(new_first_char),
                       .new_first_char_wen(new_first_char_wen),
@@ -187,7 +196,9 @@ module vt52 (
                       .new_char_wen(new_char_wen),
                       .new_cursor_x(new_cursor_x),
                       .new_cursor_y(new_cursor_y),
-                      .new_cursor_wen(new_cursor_wen)
+                      .new_cursor_wen(new_cursor_wen),
+                      .keypad_application_mode(keypad_application_mode),
+                      .hold_screen(hold_screen)
                       );
 
  endmodule

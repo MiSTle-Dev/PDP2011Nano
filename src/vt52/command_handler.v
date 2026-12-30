@@ -13,6 +13,8 @@ module command_handler
     input  [7:0] data,
     input  valid,
     output  ready,
+    input scroll_request,
+    input scroll_full,
     output [7:0] reply_data,
     output reply_valid,
     input reply_ready,
@@ -24,7 +26,9 @@ module command_handler
     output  [COL_BITS-1:0] new_cursor_x,
     output  [ROW_BITS-1:0] new_cursor_y,
     output  new_cursor_wen,
-    output reg graphic_mode
+    output reg graphic_mode,
+    output reg keypad_application_mode,
+    output reg hold_screen
     );
 
    // XXX maybe ready should be registered? reg ready_q;
@@ -44,6 +48,7 @@ module command_handler
    // so we DON'T substract 1 from ADDR_BITS
    reg [ADDR_BITS:0] new_addr;
    reg [ADDR_BITS-1:0] last_char_to_erase;
+   reg [ROW_BITS:0] hold_scroll_remaining;
 
    reg [ADDR_BITS-1:0] current_row_addr;
    reg [ADDR_BITS-1:0] current_char_addr;
@@ -104,8 +109,14 @@ module command_handler
          new_addr <= 0;
          last_char_to_erase <= 0;
          graphic_mode <= 0;
+         keypad_application_mode <= 0;
+         hold_screen <= 0;
+         hold_scroll_remaining <= 0;
       end
       else begin
+         if (scroll_request && hold_screen) begin
+            hold_scroll_remaining <= scroll_full ? ROWS : 1;
+         end
          if (reply_valid && reply_ready)
             reply_remaining <= reply_remaining - 1'b1;
          // after one clock cycle we should turn these off
@@ -156,24 +167,28 @@ module command_handler
                       // linefeed
                       8'h0a: begin
                          if (new_cursor_y_q == (ROWS-1)) begin
-                            new_first_char_q <= new_first_char_q == LAST_ROW?
-                                                0 : new_first_char_q + COLS;
+                            if (!hold_screen || hold_scroll_remaining != 0) begin
+                               new_first_char_q <= new_first_char_q == LAST_ROW?
+                                                   0 : new_first_char_q + COLS;
 
-                            if (current_row_addr == LAST_ROW) begin
-                               current_row_addr <= 0;
-                               current_char_addr <= new_cursor_x_q;
+                               if (current_row_addr == LAST_ROW) begin
+                                  current_row_addr <= 0;
+                                  current_char_addr <= new_cursor_x_q;
+                               end
+                               else begin
+                                  current_row_addr <= current_row_addr + COLS;
+                                  current_char_addr <= current_char_addr + COLS;
+                               end
+                               new_first_char_wen_q <= 1;
+                               // characters to erase last line
+                               new_char_q <= " ";
+                               new_char_address_q <= new_first_char_q;
+                               new_char_wen_q <= 1;
+                               last_char_to_erase <= new_first_char_q + (COLS-1);
+                               if (hold_screen)
+                                  hold_scroll_remaining <= hold_scroll_remaining - 1'b1;
+                               state <= state_erase;
                             end
-                            else begin
-                               current_row_addr <= current_row_addr + COLS;
-                               current_char_addr <= current_char_addr + COLS;
-                            end
-                            new_first_char_wen_q <= 1;
-                            // characters to erase last line
-                            new_char_q <= " ";
-                            new_char_address_q <= new_first_char_q;
-                            new_char_wen_q <= 1;
-                            last_char_to_erase <= new_first_char_q + (COLS-1);
-                            state <= state_erase;
                          end
                          else begin
                             new_cursor_y_q <= new_cursor_y_q + 1;
@@ -206,7 +221,14 @@ module command_handler
               state_esc: begin
                  case (data)
                    "[": begin
-                      state <= state_csi;
+                      hold_screen <= 1;
+                      hold_scroll_remaining <= 0;
+                      state <= state_char;
+                   end
+                   "\\": begin
+                      hold_screen <= 0;
+                      hold_scroll_remaining <= 0;
+                      state <= state_char;
                    end
                    // Basic cursor movement
                    // Esc-only, so no BS, LF & SPACE (covered before)
@@ -227,27 +249,32 @@ module command_handler
                    end
                    "I": begin
                       if (new_cursor_y_q == 0) begin
-                         if (new_first_char_q == 0) begin
-                            new_first_char_q <= LAST_ROW;
-                            current_row_addr <= LAST_ROW;
-                            current_char_addr <= LAST_ROW + new_cursor_x_q;
-                            // characters to erase (whole line)
-                            new_char_address_q <= LAST_ROW;
-                            last_char_to_erase <= LAST_ROW+(COLS-1);
+                         if (!hold_screen) begin
+                            if (new_first_char_q == 0) begin
+                               new_first_char_q <= LAST_ROW;
+                               current_row_addr <= LAST_ROW;
+                               current_char_addr <= LAST_ROW + new_cursor_x_q;
+                               // characters to erase (whole line)
+                               new_char_address_q <= LAST_ROW;
+                               last_char_to_erase <= LAST_ROW+(COLS-1);
+                            end
+                            else begin
+                               new_first_char_q <= new_first_char_q - COLS;
+                               current_row_addr <= current_row_addr - COLS;
+                               current_char_addr <= current_char_addr - COLS;
+                               // characters to erase (whole line)
+                               new_char_address_q <= new_first_char_q - COLS;
+                               last_char_to_erase <= new_first_char_q - 1;
+                            end
+                            new_first_char_wen_q <= 1;
+                            // character to erase last line
+                            new_char_q <= " ";
+                            new_char_wen_q <= 1;
+                            state <= state_erase;
                          end
                          else begin
-                            new_first_char_q <= new_first_char_q - COLS;
-                            current_row_addr <= current_row_addr - COLS;
-                            current_char_addr <= current_char_addr - COLS;
-                            // characters to erase (whole line)
-                            new_char_address_q <= new_first_char_q - COLS;
-                            last_char_to_erase <= new_first_char_q - 1;
+                            state <= state_char;
                          end
-                         new_first_char_wen_q <= 1;
-                         // character to erase last line
-                         new_char_q <= " ";
-                         new_char_wen_q <= 1;
-                         state <= state_erase;
                       end
                       else begin
                          new_cursor_y_q <= new_cursor_y_q - 1;
@@ -337,6 +364,14 @@ module command_handler
                    end
                    "G": begin
                       graphic_mode <= 0;
+                      state <= state_char;
+                   end
+                   "=": begin
+                      keypad_application_mode <= 1;
+                      state <= state_char;
+                   end
+                   ">": begin
+                      keypad_application_mode <= 0;
                       state <= state_char;
                    end
                    // escape

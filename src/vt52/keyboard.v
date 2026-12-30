@@ -3,6 +3,9 @@ module keyboard(
    input reset,
    input [7:0] usb_kbd,
    input kbd_strobe,
+   input keypad_application_mode,
+   output reg scroll_request,
+   output reg scroll_full,
    output reg [7:0] data,
    output reg valid,
    input ready
@@ -21,10 +24,11 @@ module keyboard(
    // idle is the normal state, reading USB keyboard events
    // key up/down are for key events
    // esc_char is for sending ESC- prefixed chars
-   localparam state_idle        = 5'b00001;
-   localparam state_key_down    = 5'b00100;
-   localparam state_key_up      = 5'b01000;
-   localparam state_esc_char    = 5'b10000;
+   localparam state_idle         = 6'b000001;
+   localparam state_key_down     = 6'b000100;
+   localparam state_key_up       = 6'b001000;
+   localparam state_esc_char     = 6'b010000;
+   localparam state_keypad_char  = 6'b100000;
 
    localparam esc = 8'h1b;
 
@@ -32,7 +36,7 @@ module keyboard(
    localparam keycode_modifier = 2'b10;
    localparam keycode_escaped = 2'b11;
 
-   reg [4:0] state;
+   reg [5:0] state;
    reg [6:0] usb_keycode;
    // shift, control & meta key status, bit order:
    // lshift, lcontrol, lmeta, rmeta, rcontrol, rshift
@@ -49,6 +53,7 @@ module keyboard(
    wire [7:0] keymap_data;
    // special char to send after ESC
    reg [7:0] special_data;
+   reg [7:0] keypad_data;
 
    // The USB HID usage is zero-extended to the keymap's 8-bit key field.
    assign keymap_address = { 1'b0, caps_lock_active, shift_pressed, 1'b0, usb_keycode };
@@ -77,6 +82,9 @@ reg old_kbd_strobe_d;
          modifier_pressed = 6'h00;
          caps_lock_active <= 0;
          special_data <= 0;
+         keypad_data <= 0;
+         scroll_request <= 0;
+         scroll_full <= 0;
       end
       else if (valid) begin
          if (ready)
@@ -85,6 +93,8 @@ reg old_kbd_strobe_d;
       else begin
         old_kbd_strobe_d <= old_kbd_strobe;
         usb_kbd_d1 <= usb_kbd_d;
+        scroll_request <= 0;
+        scroll_full <= 0;
         case (state)
           state_idle: begin
             if (old_kbd_strobe != old_kbd_strobe_d) begin
@@ -107,7 +117,242 @@ reg old_kbd_strobe_d;
              end
           end
           state_key_down: begin
-             if (keymap_data == 0) begin
+          if (usb_keycode == 7'h4e) begin
+             scroll_request <= 1;
+             scroll_full <= shift_pressed;
+             state <= state_idle;
+          end
+          else if (usb_keycode >= 7'h53 && usb_keycode <= 7'h63) begin
+                casex (usb_keycode)
+                     7'h53: state <= state_idle; // Num Lock
+                     7'h54: begin
+                        if (keypad_application_mode) begin
+                           data <= esc;
+                           valid <= 1;
+                           keypad_data <= "?";
+                           special_data <= "o";
+                           state <= state_keypad_char;
+                        end
+                        else begin
+                           data <= "/";
+                           valid <= 1;
+                           state <= state_idle;
+                        end
+                     end
+                     7'h55: begin
+                        if (keypad_application_mode) begin
+                           data <= esc;
+                           valid <= 1;
+                           keypad_data <= "?";
+                           special_data <= "j";
+                           state <= state_keypad_char;
+                        end
+                        else begin
+                           data <= "*";
+                           valid <= 1;
+                           state <= state_idle;
+                        end
+                     end
+                     7'h56: begin
+                        if (keypad_application_mode) begin
+                           data <= esc;
+                           valid <= 1;
+                           keypad_data <= "?";
+                           special_data <= "m";
+                           state <= state_keypad_char;
+                        end
+                        else begin
+                           data <= "-";
+                           valid <= 1;
+                           state <= state_idle;
+                        end
+                     end
+                     7'h57: begin
+                        if (keypad_application_mode) begin
+                           data <= esc;
+                           valid <= 1;
+                           keypad_data <= "?";
+                           special_data <= "k";
+                           state <= state_keypad_char;
+                        end
+                        else begin
+                           data <= "+";
+                           valid <= 1;
+                           state <= state_idle;
+                        end
+                     end
+                     7'h58: begin
+                        if (keypad_application_mode) begin
+                           data <= esc;
+                           valid <= 1;
+                           keypad_data <= "?";
+                           special_data <= "M";
+                           state <= state_keypad_char;
+                        end
+                        else begin
+                           data <= 8'h0d;
+                           valid <= 1;
+                           state <= state_idle;
+                        end
+                     end
+                     7'h59: begin
+                        if (keypad_application_mode) begin
+                           data <= esc;
+                           valid <= 1;
+                           keypad_data <= "?";
+                           special_data <= "q";
+                           state <= state_keypad_char;
+                        end
+                        else begin
+                           data <= "1";
+                           valid <= 1;
+                           state <= state_idle;
+                        end
+                     end
+                     7'h5a: begin
+                        if (keypad_application_mode) begin
+                           data <= esc;
+                           valid <= 1;
+                           keypad_data <= "?";
+                           special_data <= "r";
+                           state <= state_keypad_char;
+                        end
+                        else begin
+                           data <= "2";
+                           valid <= 1;
+                           state <= state_idle;
+                        end
+                     end
+                     7'h5b: begin
+                        if (keypad_application_mode) begin
+                           data <= esc;
+                           valid <= 1;
+                           keypad_data <= "?";
+                           special_data <= "s";
+                           state <= state_keypad_char;
+                        end
+                        else begin
+                           data <= "3";
+                           valid <= 1;
+                           state <= state_idle;
+                        end
+                     end
+                     7'h5c: begin
+                        if (keypad_application_mode) begin
+                           data <= esc;
+                           valid <= 1;
+                           keypad_data <= "?";
+                           special_data <= "t";
+                           state <= state_keypad_char;
+                        end
+                        else begin
+                           data <= "4";
+                           valid <= 1;
+                           state <= state_idle;
+                        end
+                     end
+                     7'h5d: begin
+                        if (keypad_application_mode) begin
+                           data <= esc;
+                           valid <= 1;
+                           keypad_data <= "?";
+                           special_data <= "u";
+                           state <= state_keypad_char;
+                        end
+                        else begin
+                           data <= "5";
+                           valid <= 1;
+                           state <= state_idle;
+                        end
+                     end
+                     7'h5e: begin
+                        if (keypad_application_mode) begin
+                           data <= esc;
+                           valid <= 1;
+                           keypad_data <= "?";
+                           special_data <= "v";
+                           state <= state_keypad_char;
+                        end
+                        else begin
+                           data <= "6";
+                           valid <= 1;
+                           state <= state_idle;
+                        end
+                     end
+                     7'h5f: begin
+                        if (keypad_application_mode) begin
+                           data <= esc;
+                           valid <= 1;
+                           keypad_data <= "?";
+                           special_data <= "w";
+                           state <= state_keypad_char;
+                        end
+                        else begin
+                           data <= "7";
+                           valid <= 1;
+                           state <= state_idle;
+                        end
+                     end
+                     7'h60: begin
+                        if (keypad_application_mode) begin
+                           data <= esc;
+                           valid <= 1;
+                           keypad_data <= "?";
+                           special_data <= "x";
+                           state <= state_keypad_char;
+                        end
+                        else begin
+                           data <= "8";
+                           valid <= 1;
+                           state <= state_idle;
+                        end
+                     end
+                     7'h61: begin
+                        if (keypad_application_mode) begin
+                           data <= esc;
+                           valid <= 1;
+                           keypad_data <= "?";
+                           special_data <= "y";
+                           state <= state_keypad_char;
+                        end
+                        else begin
+                           data <= "9";
+                           valid <= 1;
+                           state <= state_idle;
+                        end
+                     end
+                     7'h62: begin
+                        if (keypad_application_mode) begin
+                           data <= esc;
+                           valid <= 1;
+                           keypad_data <= "?";
+                           special_data <= "p";
+                           state <= state_keypad_char;
+                        end
+                        else begin
+                           data <= "0";
+                           valid <= 1;
+                           state <= state_idle;
+                        end
+                     end
+                     7'h63: begin
+                        if (keypad_application_mode) begin
+                           data <= esc;
+                           valid <= 1;
+                           keypad_data <= "?";
+                           special_data <= "n";
+                           state <= state_keypad_char;
+                        end
+                        else begin
+                           data <= ".";
+                           valid <= 1;
+                           state <= state_idle;
+                        end
+                     end
+                     default: state <= state_idle;
+                endcase
+             end
+             else if (keymap_data == 0) begin
                 // unrecognized key, just go back to idle
                 state <= state_idle;
              end
@@ -168,6 +413,21 @@ reg old_kbd_strobe_d;
                          special_data[4:0]
                          };
                 valid <= 1;
+             end
+          end
+          state_keypad_char: begin
+             // Send ESC, ?, then the keypad-specific final byte.
+             if (valid == 0) begin
+                if (keypad_data != 0) begin
+                   data <= keypad_data;
+                   keypad_data <= 0;
+                   valid <= 1;
+                end
+                else begin
+                   data <= special_data;
+                   valid <= 1;
+                   state <= state_idle;
+                end
              end
           end
             endcase // case (state)
