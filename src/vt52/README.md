@@ -52,6 +52,15 @@ char buffer & char rom info.
 In this integration, the character buffer is written on `clk` and read on
 `clk_pixel`. The font ROM and video generator also use `clk_pixel`.
 
+USB numeric-keypad keys are supported in both keypad modes. Numeric mode
+sends the usual digits and operators; alternate keypad mode sends VT52
+application-keypad sequences (`ESC ?` plus the keypad function byte).
+`ESC =` enables this mode and `ESC >` returns to numeric mode.
+`ESC [` enters hold-screen mode, which suspends forward and reverse
+scrolling. `ESC \` exits hold-screen mode.
+Page Down releases one additional line in hold-screen mode. Shift+Page
+Down releases approximately one full screenful.
+
 ## Connections
 I'll try to add some schematics later, but basically I'm driving
 everything with 3.3V directly from the FPGA. All keyboards and
@@ -66,12 +75,8 @@ these probably never will)
 
 - **Break key** (not as useful nowadays)
 - **Repeat key** (we use normal PS/2 autorepeat)
-- **Scroll key** (hold screen mode not implemented)
 - **Copy key** (no copier)
-- **Keypad** (the keyboard I'm using for testing doesn't have one)
 - **Bell** (no speaker, and I find them pretty annoying anyways...)
-- **Hold screen mode** (not as useful nowadays)
-- **Alternate keypad mode** (no keypad implemented)
 - **Graphics mode** (these are some 33 special symbols that the VT52 may
   send instead of regular chars, useful for crude graphs and some
   fractions)

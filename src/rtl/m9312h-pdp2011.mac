@@ -39,7 +39,8 @@ L        =bit0                ; lowerbyte multiplier
 bprtascz:
          jmp   @#prtascz      ; 173010
 ;
-; boot: try rk, rl, rp, mt in bootdev order and boot from the first that exists
+; 173016 holds the bootdev pointer, adjusted by the ROM interface for the OSD.
+; boot: try rk, rl, rp, mt from that entry and boot from the first that exists
 ; r4 - pointer to current bootdev entry (csr, boot message, go routine)
 ; a missing controller times out through vector 4 to fail, which moves to the next entry
 ;

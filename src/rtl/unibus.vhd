@@ -297,6 +297,7 @@ entity unibus is
 
 -- boot rom selection
       bootrom : in integer range 0 to 3 := boot_pdp2011;             -- select boot roms
+      boot_device : in std_logic_vector(2 downto 0) := "000";
 
 -- clocks and reset
       clk : in std_logic;                                            -- cpu clock
@@ -1023,6 +1024,7 @@ begin
       bus_control_dati => unibus_control_dati,
 
       have_m9312h_pdp2011 => have_m9312h_pdp2011,
+      boot_device => boot_device,
 
       clk => nclk
    );

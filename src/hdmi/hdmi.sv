@@ -75,14 +75,14 @@ logic [1:0] invert;
 // NTSC
 wire [55:0] htiming0  = { 11'd0,  12'd800, 11'd640, 11'd16, 11'd96 }; 
 wire [55:0] whtiming0 = { 11'd40, 12'd800, 11'd640, 11'd16, 11'd32 };  
-wire [39:0] vtiming0  = {         10'd524, 10'd480, 10'd9,  10'd2 };
-wire [7:0] cea0 = 8'd2; // CEA is HDMI mode in group 1
+wire [39:0] vtiming0  = {         10'd524, 10'd480, 10'd10,  10'd2 };
+wire [7:0] cea0 = 8'd1; // CEA is HDMI mode in group 1, requires 525 lines and we only have 524
    
 // PAL select used for VT52 terminal
 wire [54:0] htiming1  = { 11'd0,  12'd800, 11'd640, 11'd16, 11'd96 };
 wire [54:0] whtiming1 = { 11'd60, 12'd800, 11'd640, 11'd16, 11'd32 };
-wire [39:0] vtiming1  = {         10'd524, 10'd480, 10'd9 , 10'd2 };
-wire [7:0] cea1 = 8'd2; // CEA is HDMI mode in group 1
+wire [39:0] vtiming1  = {         10'd524, 10'd480, 10'd10, 10'd2 };
+wire [7:0] cea1 = 8'd1; // CEA is HDMI mode in group 1, requires 525 lines and we only have 524
    
 // MONO    640x400@71hz  aspect 1.6    
 wire [55:0] htiming2  = { 11'd0,   12'd896, 11'd640, 11'd24, 11'd72 };
