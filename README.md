@@ -26,6 +26,7 @@ The original pdp2011 VHDL code is copyright © 2008–2025 [Sytse van Slooten](h
 * Configurable as PDP-11/20, 11/34, 11/44, 11/45, 11/70 or 11/94
 * Disk controllers for RK, RL, RH (RM/RP) disks
 * Massbus controller with a TM03 formatter and [TE16/ TU16](https://en.wikipedia.org/wiki/DECtape) drive
+* All disks can be mounted at the same time and via dedicated OSD boot priority be selected
 * [VT52](https://en.wikipedia.org/wiki/VT52) Terminal interface for an HDMI screen and USB keyboard
 * Support for a second terminal via serial interface (TN20k USB-C with M0SDock or PiPico)
 
@@ -79,7 +80,7 @@ copy combined.dsk to sdcard
 DIR RK1: DIR RK2: etc.
 to start a program RUN RK1:PROGRAM.SAV
 
-To create a new file:
+To create a new file (VT52 Terminal):
 
 ```bash
 EDIT/K52/CREATE TEST.TXT
