@@ -78,8 +78,21 @@ dd if=rk2.dsk of=combined.dsk bs=512 seek=12288 conv=notrunc
 copy combined.dsk to sdcard
 DIR RK1: DIR RK2: etc.
 to start a program RUN RK1:PROGRAM.SAV
-to print on terminal TYPE RK0:TEST.TXT
-to edit on termial EDIT RK0:TEST.TXT or K52 RK0:TEST.TXT
+
+To create a new file:
+
+```bash
+EDIT/K52/CREATE TEST.TXT
+```
+
+**PF1 GOULD** + **Command** + **EXIT** + **ENTER** (F1 - Numpad 7 - type exit - Numpad ENTER) this saves the file to disk  
+**PF1 GOULD** + **Command** + **QUIT** + **ENTER** (F1 - Numpad 7 - type quit - Numpad ENTER) if you want to cancel writing  
+
+To print on terminal:
+
+```bash
+TYPE TEST.TXT
+```
 
 ## feature candidates
 
