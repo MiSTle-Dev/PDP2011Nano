@@ -34,6 +34,9 @@ The original pdp2011 VHDL code is copyright © 2008–2025 [Sytse van Slooten](h
 
 * Because of FPGA resource limits there is support for VT52 terminal only. VT100/105 terminal is not available
 
+[!IMPORTANT]
+> USB Keyboard with Numpad is needed especially for the VT52 Editor
+
 ## Hints for booting disks
 
 All RK, RL, RH and TM03 controllers are present regardless of mounted images.
@@ -58,7 +61,7 @@ The sdfmt utility works as follows:
 
 copy the output image to your sdcard.  
 
-> [!WARNING]  
+> [!WARNING]
 > Disks tend to get corrupted if PDP isn't shutdown properly by relevant commands like sync, halt, reboot -h
 
 > [!NOTE]  

@@ -68,12 +68,6 @@ signal pll_lock       : std_logic;
 signal spi_io_din     : std_logic;
 signal spi_io_ss      : std_logic;
 signal spi_io_clk     : std_logic;
-attribute syn_keep    : integer;
-attribute syn_keep of spi_io_clk : signal is 1;
-attribute syn_keep of clk_pixel : signal is 1;
-attribute syn_keep of clk_pixel_x2 : signal is 1;
-attribute syn_keep of clk_pixel_x4 : signal is 1;
-attribute syn_keep of clk_pixel_x5 : signal is 1;
 signal spi_io_dout    : std_logic;
 signal int_out_n      : std_logic;
 signal mcu_data_out   : std_logic_vector(7 downto 0);
@@ -144,13 +138,23 @@ signal system_rh_type : std_logic_vector(2 downto 0);
 signal uart_rx_int : std_logic;
 signal system_console : std_logic;
 signal system_bootrom : std_logic;
-attribute syn_preserve : integer;
-attribute syn_preserve of boot_button_detected : signal is 1;
-attribute syn_preserve of spi_ext : signal is 1;
 signal system_memory : std_logic;
 signal system_bits_per_char : std_logic;
 signal system_boot_device : std_logic_vector(2 downto 0);
 signal system_line_clock : std_logic_vector(1 downto 0);
+
+attribute syn_keep : integer;
+attribute syn_keep of spi_io_dout : signal is 1;
+attribute syn_keep of spi_io_din : signal is 1;
+attribute syn_keep of spi_io_ss : signal is 1;
+attribute syn_keep of spi_io_clk : signal is 1;
+attribute syn_keep of clk_pixel : signal is 1;
+attribute syn_keep of clk_pixel_x2 : signal is 1;
+attribute syn_keep of clk_pixel_x4 : signal is 1;
+attribute syn_keep of clk_pixel_x5 : signal is 1;
+attribute syn_keep of boot_button_detected : signal is 1;
+attribute syn_keep of spi_ext : signal is 1;
+attribute syn_keep of int_out_n : signal is 1;
 
 component CLKDIV
     generic (
@@ -169,6 +173,16 @@ COMPONENT GSR
          GSRI : in std_logic
     );
 end COMPONENT;
+
+component OSCA
+    generic (
+        FREQ_DIV: in integer := 100
+    );
+    port (
+        OSCOUT: out std_logic;
+        OSCEN: in std_logic
+    );
+end component;
 
 begin
 

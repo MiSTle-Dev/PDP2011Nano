@@ -119,11 +119,12 @@ set_option -bit_compress 1
 set_option -ireg_in_iob 1
 set_option -oreg_in_iob 1
 set_option -ioreg_in_iob 1
-set_option -enable_dsrm 1
-#set_option -place_option 2
-#set_option -route_option 1
+#set_option -enable_dsrm 1
+set_option -place_option 2
+set_option -route_option 1
 set_option -loading_rate 70.000
 set_option -vccx 1.8
+set_option -gen_text_timing_rpt 1
 
 run all
 
